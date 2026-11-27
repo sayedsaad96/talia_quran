@@ -270,9 +270,9 @@ class _SocialShareSheetState extends State<SocialShareSheet> {
     final copy = SocialShareCopy.of(context);
 
     try {
-      final hasAccess = await Gal.hasAccess();
-      if (!hasAccess) {
-        final granted = await Gal.requestAccess();
+      final hasPermission = await Gal.hasPermission();
+      if (!hasPermission) {
+        final granted = await Gal.requestPermission();
         if (!granted) {
           if (mounted) {
             _showSnackBar(copy.permissionNeeded);

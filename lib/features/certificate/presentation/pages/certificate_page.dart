@@ -143,9 +143,9 @@ class _CertificatePageState extends State<CertificatePage> {
   Future<void> _saveToGallery() async {
     setState(() => _isSaving = true);
     try {
-      final hasAccess = await Gal.hasAccess();
-      if (!hasAccess) {
-        final granted = await Gal.requestAccess();
+      final hasPermission = await Gal.hasPermission();
+      if (!hasPermission) {
+        final granted = await Gal.requestPermission();
         if (!granted) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
