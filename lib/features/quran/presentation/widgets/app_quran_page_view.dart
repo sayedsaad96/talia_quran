@@ -27,13 +27,17 @@ class AppQuranPageView extends StatefulWidget {
     this.pageOrder = QuranPageOrderPolicy.canonical,
     this.topBar,
     this.bottomBar,
-    this.surahHeaderBuilder,
+    Widget Function(BuildContext context, int surahNumber)? surahHeaderBuilder,
     Widget Function(BuildContext context, int surahNumber)? basmallahBuilder,
     this.ayahStyle,
     this.pageBackgroundColor,
     this.isTajweed = true,
     required this.isDarkMode,
-  }) : basmallahBuilder = structuralBasmallahBuilder(basmallahBuilder);
+  }) : surahHeaderBuilder = structuralSurahHeaderBuilder(surahHeaderBuilder),
+       basmallahBuilder = structuralBasmallahBuilder(
+         basmallahBuilder,
+         tajweed: isTajweed,
+       );
 
   final PageController pageController;
   final Function(int)? onPageChanged;

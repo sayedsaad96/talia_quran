@@ -5,6 +5,9 @@ import java.util.Locale
 
 plugins {
     id("com.android.application")
+    // Legacy KGP mode (android.builtInKotlin=false): the app must apply KGP
+    // itself; the version comes from the settings.gradle.kts plugins block.
+    id("org.jetbrains.kotlin.android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }

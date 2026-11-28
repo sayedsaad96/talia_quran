@@ -76,8 +76,10 @@ class _SeasonApprovedLineState extends State<SeasonApprovedLine> {
         children: [
           Text(
             line.text,
+            // Panel ink, not hero ink: this line is mounted on GlassPanel
+            // cards (white in light mode).
             style: AppTypography.bodyMedium.copyWith(
-              color: skin.textOnHero,
+              color: skin.textPrimary,
               height: 1.7,
             ),
           ),
@@ -85,7 +87,7 @@ class _SeasonApprovedLineState extends State<SeasonApprovedLine> {
           Text(
             line.citation,
             style: AppTypography.labelSmall.copyWith(
-              color: skin.textOnHeroMuted,
+              color: skin.textSecondary,
             ),
           ),
         ],

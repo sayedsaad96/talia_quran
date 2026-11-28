@@ -69,6 +69,8 @@ class AboutSettingsPage extends StatelessWidget {
             AboutTile(isDark: isDark),
             SettingsDivider(isDark: isDark),
             ShareAppTile(isDark: isDark),
+            SettingsDivider(isDark: isDark),
+            RateAppTile(isDark: isDark),
           ],
         ),
       ],

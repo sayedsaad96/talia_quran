@@ -11,6 +11,7 @@ import 'package:talia_quran/core/l10n/app_localizations.dart';
 import 'package:talia_quran/core/router/app_router.dart';
 import 'package:talia_quran/core/seasons/season_calendar.dart';
 import 'package:talia_quran/core/seasons/season_preferences.dart';
+import 'package:talia_quran/core/theme/app_colors.dart';
 import 'package:talia_quran/features/home/presentation/theme/home_skin.dart';
 import 'package:talia_quran/features/khatmah/presentation/khatmah_setup_prefill.dart';
 import 'package:talia_quran/features/seasons/data/season_badge_store.dart';
@@ -255,6 +256,32 @@ void main() {
         tester.widget<FilterChip>(key('home_season_friday_read')).selected,
         isFalse,
       );
+    });
+
+    testWidgets('Friday card keeps readable ink on the light-mode panel', (
+      tester,
+    ) async {
+      // The card renders on a GlassPanel that is white in light mode; its
+      // texts must use the panel ink (dark in light), not the hero ink used
+      // on the dark banner cards — otherwise the words vanish.
+      await pump(
+        tester,
+        DateTime(2027, 4, 16),
+        lineLoader: (id) => fakeLine(id),
+      );
+
+      final title = tester.widget<Text>(key('home_season_title'));
+      expect(title.style?.color, AppColors.lightTextPrimary);
+
+      final line = tester.widget<Text>(
+        find
+            .descendant(
+              of: key('season_line_${SeasonLineIds.fridayDua}'),
+              matching: find.byType(Text),
+            )
+            .first,
+      );
+      expect(line.style?.color, AppColors.lightTextPrimary);
     });
   });
 

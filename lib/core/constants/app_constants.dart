@@ -33,4 +33,9 @@ abstract class AppConstants {
   static const String androidApplicationId = 'com.talia.quran';
   static const String androidStoreUrl =
       'https://play.google.com/store/apps/details?id=$androidApplicationId';
+
+  // App Store Connect → General → App Information → Apple ID. Empty until
+  // the iOS listing exists; InAppReviewRepositoryImpl skips iOS store pages
+  // while this stays blank.
+  static const String iosAppStoreId = '';
 }

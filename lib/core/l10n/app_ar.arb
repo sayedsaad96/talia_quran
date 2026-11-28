@@ -220,6 +220,8 @@
   "shareConsistencyStreak": "مشاركة الاستمرارية",
   "shareApp": "شارك تطبيق تالية",
   "shareAppText": "اكتشف تطبيق تالية للقرآن الكريم 📖✨\nرفيقك الذكي في رحلة الحفظ والتلاوة\nحمّله الآن: https://play.google.com/store/apps/details?id=com.talia.quran",
+  "rateApp": "قيّم تطبيق تالية",
+  "rateAppSubtitle": "تقييمك يساعدنا على تحسين تجربة الحفظ",
   "shareProgressText": "📊 هذا ملخص تقدمي في رحلتي مع القرآن عبر تالية:\n📖 {pages} صفحة مقروءة\n🧠 {ayahs} آية محفوظة\n🔥 {streak} أيام من الاستمرارية\n\nتالية يساعدني على بناء عادة قرآنية ثابتة بخطوات واضحة وتحفيز يومي.",
   "shareProgressWithName": "📊 هذا ملخص تقدم {name} في رحلته مع القرآن عبر تالية:\n📖 {pages} صفحة مقروءة\n🧠 {ayahs} آية محفوظة\n🔥 {streak} أيام من الاستمرارية\n\nتالية يساعد على بناء عادة قرآنية ثابتة بخطوات واضحة وتحفيز يومي.",
   "viewAll": "عرض الكل",
@@ -3854,6 +3856,13 @@
   ,"similarAyahTrainerNoPrevious": "لا توجد آية سابقة في هذه السورة"
   ,"similarAyahTrainerCount": "{count, plural, =1{مرة واحدة} =2{مرتان} few{{count} مرات} other{{count} مرة}}"
   ,"@similarAyahTrainerCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"similarAyahRelatedTitle": "متشابهات هذه الآية"
+  ,"similarAyahSurahGroupCount": "{count, plural, =1{موضع واحد} =2{موضعان} few{{count} مواضع} other{{count} موضعًا}}"
+  ,"@similarAyahSurahGroupCount": {"placeholders": {"count": {"type": "int"}}}
+  ,"similarAyahDiffLegend": "الكلمات الملوّنة تختلف بين الموضعين"
+  ,"similarAyahTargetHidden": "الموضع المقصود مخفي — استدعه من ذاكرتك"
+  ,"similarAyahTrainerStart": "ابدأ التدريب"
+  ,"similarAyahTrainerFailed": "تعذّر تحميل الموضعين. حاول مرة أخرى."
   ,"prayerReviewTitle": "راجِع في صلاتك"
   ,"prayerReviewQuestion": "هل قرأت المقطع؟"
   ,"prayerReviewSaved": "حُفظ تقييمك الذاتي."

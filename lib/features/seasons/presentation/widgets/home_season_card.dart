@@ -501,7 +501,7 @@ class _HomeSeasonCardState extends State<HomeSeasonCard> {
                 progress,
                 key: const ValueKey('home_season_shawwal_progress'),
                 style: AppTypography.bodySmall.copyWith(
-                  color: skin.textOnHeroMuted,
+                  color: skin.textSecondary,
                 ),
               ),
             ),
@@ -609,8 +609,11 @@ class _HomeSeasonCardState extends State<HomeSeasonCard> {
                   child: Text(
                     title,
                     key: const ValueKey('home_season_title'),
+                    // The card sits on a GlassPanel (white in light mode), so
+                    // it needs panel ink — not the hero ink used on the dark
+                    // banner cards.
                     style: AppTypography.titleMedium.copyWith(
-                      color: skin.textOnHero,
+                      color: skin.textPrimary,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -623,7 +626,7 @@ class _HomeSeasonCardState extends State<HomeSeasonCard> {
                 body,
                 key: const ValueKey('home_season_body'),
                 style: AppTypography.bodySmall.copyWith(
-                  color: skin.textOnHeroMuted,
+                  color: skin.textSecondary,
                   height: 1.4,
                 ),
               ),
@@ -643,7 +646,7 @@ class _HomeSeasonCardState extends State<HomeSeasonCard> {
                     child: Text(
                       l10n.ramadanHideSeason,
                       style: AppTypography.labelSmall.copyWith(
-                        color: skin.textOnHeroMuted,
+                        color: skin.textSecondary,
                       ),
                     ),
                   ),
@@ -653,7 +656,7 @@ class _HomeSeasonCardState extends State<HomeSeasonCard> {
                   child: Text(
                     l10n.ramadanDismiss,
                     style: AppTypography.labelSmall.copyWith(
-                      color: skin.textOnHeroMuted,
+                      color: skin.textSecondary,
                     ),
                   ),
                 ),

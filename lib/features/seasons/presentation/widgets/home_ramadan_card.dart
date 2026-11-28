@@ -520,8 +520,10 @@ class _HomeRamadanCardState extends State<HomeRamadanCard> {
                 Expanded(
                   child: Text(
                     title,
+                    // Panel ink, not hero ink: the card sits on a GlassPanel
+                    // that is white in light mode.
                     style: AppTypography.titleMedium.copyWith(
-                      color: skin.textOnHero,
+                      color: skin.textPrimary,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -533,7 +535,7 @@ class _HomeRamadanCardState extends State<HomeRamadanCard> {
               Text(
                 body,
                 style: AppTypography.bodySmall.copyWith(
-                  color: skin.textOnHeroMuted,
+                  color: skin.textSecondary,
                   height: 1.4,
                 ),
               ),
@@ -544,7 +546,7 @@ class _HomeRamadanCardState extends State<HomeRamadanCard> {
                 countdownLine,
                 key: const ValueKey('home_ramadan_countdown'),
                 style: AppTypography.bodySmall.copyWith(
-                  color: skin.textOnHero,
+                  color: skin.textPrimary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -569,7 +571,7 @@ class _HomeRamadanCardState extends State<HomeRamadanCard> {
                     child: Text(
                       l10n.ramadanHideSeason,
                       style: AppTypography.labelSmall.copyWith(
-                        color: skin.textOnHeroMuted,
+                        color: skin.textSecondary,
                       ),
                     ),
                   ),
@@ -579,7 +581,7 @@ class _HomeRamadanCardState extends State<HomeRamadanCard> {
                   child: Text(
                     l10n.ramadanDismiss,
                     style: AppTypography.labelSmall.copyWith(
-                      color: skin.textOnHeroMuted,
+                      color: skin.textSecondary,
                     ),
                   ),
                 ),
@@ -612,7 +614,7 @@ class _HomeRamadanCardState extends State<HomeRamadanCard> {
             _reminderOn
                 ? l10n.ramadanLastTenReminderOn
                 : l10n.ramadanLastTenRemind,
-            style: AppTypography.labelSmall.copyWith(color: skin.textOnHero),
+            style: AppTypography.labelSmall.copyWith(color: skin.textPrimary),
           ),
         ),
       ),

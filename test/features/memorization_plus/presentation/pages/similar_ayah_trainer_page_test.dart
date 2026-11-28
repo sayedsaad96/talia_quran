@@ -14,6 +14,7 @@ import 'package:talia_quran/features/memorization_plus/domain/entities/similar_a
 import 'package:talia_quran/features/memorization_plus/domain/repositories/similar_ayah_browsing_source.dart';
 import 'package:talia_quran/features/memorization_plus/presentation/cubits/similar_ayah_trainer_cubit.dart';
 import 'package:talia_quran/features/memorization_plus/presentation/pages/similar_ayah_trainer_page.dart';
+import 'package:talia_quran/features/memorization_plus/presentation/widgets/similar_ayah_pair_card.dart';
 import 'package:talia_quran/features/quran/domain/entities/quran_entities.dart';
 import 'package:talia_quran/features/quran/domain/repositories/quran_repository.dart';
 
@@ -31,16 +32,15 @@ void main() {
 
       expect(find.bySemanticsLabel(RegExp('target body')), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('other body')), findsOneWidget);
-      expect(
-        find.text('Target passage · Surah Al-Baqarah, Ayah 2'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Similar passage · Surah Aal-E-Imran, Ayah 1'),
-        findsOneWidget,
-      );
+      expect(find.text('Target passage'), findsOneWidget);
+      expect(find.text('Surah Al-Baqarah, Ayah 2'), findsWidgets);
+      expect(find.text('Similar passage'), findsOneWidget);
+      expect(find.text('Surah Aal-E-Imran, Ayah 1'), findsWidgets);
       expect(find.text('target body', findRichText: true), findsOneWidget);
       expect(find.text('other body', findRichText: true), findsOneWidget);
+      final legend = find.text('Highlighted words differ between the two passages');
+      await tester.scrollUntilVisible(legend, 200);
+      expect(legend, findsOneWidget);
       final colored = tester
           .widgetList<RichText>(find.byType(RichText))
           .where((rich) => rich.text.toPlainText() == 'target body')
@@ -58,10 +58,10 @@ void main() {
     final cubit = (await tester.runAsync(() => _cubit()))!;
     await cubit.load();
     await tester.pumpWidget(_app(cubit));
-    expect(
-      find.text('Surah Al-Baqarah, Ayah 2  ↔  Surah Aal-E-Imran, Ayah 1'),
-      findsOneWidget,
-    );
+    expect(find.text('Review history'), findsOneWidget);
+    expect(find.text('Surah Al-Baqarah, Ayah 2'), findsOneWidget);
+    expect(find.text('Surah Aal-E-Imran, Ayah 1'), findsOneWidget);
+    expect(find.text('2 times'), findsOneWidget);
     expect(find.textContaining('2:2'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(cubit.close);
@@ -76,7 +76,9 @@ void main() {
     await cubit.load();
     await tester.pumpWidget(_app(cubit));
     expect(find.text('Passages to review'), findsOneWidget);
-    await tester.tap(find.byType(ListTile).first);
+    expect(find.text('Al-Baqarah'), findsOneWidget);
+    expect(find.text('1 passage'), findsOneWidget);
+    await tester.tap(find.byType(SimilarAyahPairCard).first);
     await tester.pumpAndSettle();
     expect(find.text('target body', findRichText: true), findsOneWidget);
     expect(find.text('other body', findRichText: true), findsOneWidget);
@@ -99,13 +101,15 @@ void main() {
     await cubit.load();
     await cubit.choose(_pair);
     await tester.pumpWidget(_app(cubit));
-    final practice = find.text(
-      'Recall the target passage, then reveal it when ready.',
-    );
-    await tester.scrollUntilVisible(practice, 200);
-    await tester.tap(practice);
+    final start = find.text('Start practice');
+    await tester.scrollUntilVisible(start, 200);
+    await tester.tap(start);
     await tester.pump();
     expect(find.text('target body', findRichText: true), findsNothing);
+    expect(
+      find.text('The target passage is hidden — recall it from memory'),
+      findsOneWidget,
+    );
     expect(reads, 1);
     await tester.tap(find.text('Show target passage'));
     await tester.pump();
@@ -136,7 +140,7 @@ void main() {
     await tester.pump();
     expect(cubit.state.selected, isNull);
     expect(cubit.state.target, isNull);
-    expect(find.byType(ListTile), findsOneWidget);
+    expect(find.byType(SimilarAyahPairCard), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(cubit.close);
   });

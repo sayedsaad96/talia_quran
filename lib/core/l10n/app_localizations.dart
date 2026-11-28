@@ -1173,6 +1173,18 @@ abstract class AppLocalizations {
   /// **'اكتشف تطبيق تالية للقرآن الكريم 📖✨\nرفيقك الذكي في رحلة الحفظ والتلاوة\nحمّله الآن: https://play.google.com/store/apps/details?id=com.talia.quran'**
   String get shareAppText;
 
+  /// No description provided for @rateApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيّم تطبيق تالية'**
+  String get rateApp;
+
+  /// No description provided for @rateAppSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقييمك يساعدنا على تحسين تجربة الحفظ'**
+  String get rateAppSubtitle;
+
   /// No description provided for @shareProgressText.
   ///
   /// In ar, this message translates to:
@@ -15752,6 +15764,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{مرة واحدة} =2{مرتان} few{{count} مرات} other{{count} مرة}}'**
   String similarAyahTrainerCount(int count);
+
+  /// No description provided for @similarAyahRelatedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'متشابهات هذه الآية'**
+  String get similarAyahRelatedTitle;
+
+  /// No description provided for @similarAyahSurahGroupCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{موضع واحد} =2{موضعان} few{{count} مواضع} other{{count} موضعًا}}'**
+  String similarAyahSurahGroupCount(int count);
+
+  /// No description provided for @similarAyahDiffLegend.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمات الملوّنة تختلف بين الموضعين'**
+  String get similarAyahDiffLegend;
+
+  /// No description provided for @similarAyahTargetHidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموضع المقصود مخفي — استدعه من ذاكرتك'**
+  String get similarAyahTargetHidden;
+
+  /// No description provided for @similarAyahTrainerStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ التدريب'**
+  String get similarAyahTrainerStart;
+
+  /// No description provided for @similarAyahTrainerFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الموضعين. حاول مرة أخرى.'**
+  String get similarAyahTrainerFailed;
 
   /// No description provided for @prayerReviewTitle.
   ///

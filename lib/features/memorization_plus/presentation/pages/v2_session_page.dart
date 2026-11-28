@@ -18,6 +18,7 @@ import '../../../../core/memorization/v2/session_phase.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/widgets/fallback_pop_scope.dart';
 import '../../../../core/widgets/state_widgets.dart';
+import '../../../app_review/presentation/cubits/review_prompt_cubit.dart';
 import '../../../certificate/presentation/widgets/certificate_celebration_dialog.dart';
 import '../../../quran/domain/repositories/quran_repository.dart';
 import '../../domain/usecases/get_next_practice_passage_usecase.dart';
@@ -238,6 +239,13 @@ class _V2SessionViewState extends State<_V2SessionView> {
     }
   }
 
+  /// Nudges the store review sheet at this positive moment; the review
+  /// policy decides whether the quota-protected prompt actually fires.
+  void _requestAppReview() {
+    if (!getIt.isRegistered<ReviewPromptCubit>()) return;
+    unawaited(getIt<ReviewPromptCubit>().onPositiveMoment());
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<MemorizationSessionCubit, MemorizationSessionState>(
@@ -286,6 +294,7 @@ class _V2SessionViewState extends State<_V2SessionView> {
         if (state is MSCompleted && state.awards.isNotEmpty) {
           unawaited(showCertificateCelebrationDialog(context, state.awards));
         }
+        if (state is MSCompleted) _requestAppReview();
       },
       builder: (context, state) {
         final sessionAllowsPop = state is! MSActive;

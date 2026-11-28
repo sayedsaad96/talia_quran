@@ -4,12 +4,55 @@ import 'package:qcf_quran_plus/qcf_quran_plus.dart' as qcf;
 // ignore: implementation_imports
 import 'package:qcf_quran_plus/src/services/get_page.dart';
 import 'package:talia_quran/core/accessibility/clarity_mode.dart';
+import 'package:talia_quran/core/theme/app_colors.dart';
+import 'package:talia_quran/core/theme/app_theme.dart';
 import 'package:talia_quran/features/quran/presentation/widgets/app_quran_page_content.dart';
 import 'package:talia_quran/features/quran/domain/services/quran_page_order_policy.dart';
 import 'package:talia_quran/features/quran/presentation/widgets/app_quran_page_view.dart';
 import 'package:talia_quran/features/quran/presentation/widgets/quran_page_font_guard.dart';
 
 void main() {
+  testWidgets(
+    'default structural builders keep the header and basmallah visible in '
+    'dark mode',
+    (tester) async {
+      // The qcf package's own widgets read Flutter's Theme.of, which falls
+      // back to a light theme (dark ink) inside the material_ui-forked tree;
+      // the view must supply theme-aware structural builders by default.
+      final controller = PageController();
+      final view = AppQuranPageView(
+        pageController: controller,
+        highlights: const [],
+        isDarkMode: true,
+      );
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          home: Builder(
+            builder: (context) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                view.surahHeaderBuilder!(context, 2),
+                view.basmallahBuilder(context, 2),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final header = tester.widget<RichText>(find.byType(RichText).first);
+      expect(header.text.style?.color, AppColors.darkTextPrimary);
+
+      final filters = tester
+          .widgetList<ColorFiltered>(find.byType(ColorFiltered))
+          .toList();
+      expect(filters, hasLength(1));
+    },
+  );
+
   testWidgets(
     'structural basmalah is absent for Al-Fatihah, present for Al-Baqarah, '
     'and absent for At-Tawbah',

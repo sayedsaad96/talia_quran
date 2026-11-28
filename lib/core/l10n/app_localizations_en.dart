@@ -582,6 +582,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Discover Talia Quran 📖✨\nYour smart companion for memorization & recitation\nDownload now: https://play.google.com/store/apps/details?id=com.talia.quran';
 
   @override
+  String get rateApp => 'Rate Talia App';
+
+  @override
+  String get rateAppSubtitle =>
+      'Your rating helps us improve the memorization experience';
+
+  @override
   String shareProgressText(Object ayahs, Object pages, Object streak) {
     return '📊 Here is a snapshot of my Quran journey with Talia:\n📖 $pages pages read\n🧠 $ayahs ayahs memorized\n🔥 $streak days of consistency\n\nTalia helps turn daily effort into a steady Quran habit with clear progress and meaningful motivation.';
   }
@@ -9397,6 +9404,35 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get similarAyahRelatedTitle => 'Similar passages for this ayah';
+
+  @override
+  String similarAyahSurahGroupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passages',
+      one: '1 passage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get similarAyahDiffLegend =>
+      'Highlighted words differ between the two passages';
+
+  @override
+  String get similarAyahTargetHidden =>
+      'The target passage is hidden — recall it from memory';
+
+  @override
+  String get similarAyahTrainerStart => 'Start practice';
+
+  @override
+  String get similarAyahTrainerFailed =>
+      'Couldn\'t load the two passages. Try again.';
 
   @override
   String get prayerReviewTitle => 'Review in your prayer';

@@ -14,6 +14,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/mushaf_hizb_helper.dart';
 import '../../../../core/utils/locale_numeric_input_formatter.dart';
 import '../../../../core/widgets/fallback_pop_scope.dart';
+import '../../../app_review/presentation/cubits/review_prompt_cubit.dart';
 import '../../domain/entities/khatmah_dedication.dart';
 import '../../domain/entities/khatmah_plan.dart';
 import '../../domain/entities/khatmah_plan_template.dart';
@@ -206,6 +207,13 @@ class _KhatmahDashboardPageState extends State<KhatmahDashboardPage>
         newlyCompletedPages: state.newlyCompletedPages,
       ),
     );
+  }
+
+  /// Nudges the store review sheet after a wird or khatmah completion; the
+  /// review policy decides whether the quota-protected prompt actually fires.
+  void _requestAppReview() {
+    if (!getIt.isRegistered<ReviewPromptCubit>()) return;
+    unawaited(getIt<ReviewPromptCubit>().onPositiveMoment());
   }
 
   String _formatDate(DateTime date) {
@@ -426,6 +434,9 @@ class _KhatmahDashboardPageState extends State<KhatmahDashboardPage>
         child: BlocConsumer<KhatmahCubit, KhatmahState>(
           listener: (_, state) {
             if (state is KhatmahCompleted) _openCompletion(state);
+            if (state is KhatmahCompleted || state is KhatmahWirdCompleted) {
+              _requestAppReview();
+            }
           },
           builder: (context, state) {
             if (state is KhatmahLoading || state is KhatmahInitial) {

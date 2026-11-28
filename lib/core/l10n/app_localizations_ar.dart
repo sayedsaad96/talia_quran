@@ -578,6 +578,12 @@ class AppLocalizationsAr extends AppLocalizations {
       'اكتشف تطبيق تالية للقرآن الكريم 📖✨\nرفيقك الذكي في رحلة الحفظ والتلاوة\nحمّله الآن: https://play.google.com/store/apps/details?id=com.talia.quran';
 
   @override
+  String get rateApp => 'قيّم تطبيق تالية';
+
+  @override
+  String get rateAppSubtitle => 'تقييمك يساعدنا على تحسين تجربة الحفظ';
+
+  @override
   String shareProgressText(Object ayahs, Object pages, Object streak) {
     return '📊 هذا ملخص تقدمي في رحلتي مع القرآن عبر تالية:\n📖 $pages صفحة مقروءة\n🧠 $ayahs آية محفوظة\n🔥 $streak أيام من الاستمرارية\n\nتالية يساعدني على بناء عادة قرآنية ثابتة بخطوات واضحة وتحفيز يومي.';
   }
@@ -9413,6 +9419,35 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get similarAyahRelatedTitle => 'متشابهات هذه الآية';
+
+  @override
+  String similarAyahSurahGroupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موضعًا',
+      few: '$count مواضع',
+      two: 'موضعان',
+      one: 'موضع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get similarAyahDiffLegend => 'الكلمات الملوّنة تختلف بين الموضعين';
+
+  @override
+  String get similarAyahTargetHidden =>
+      'الموضع المقصود مخفي — استدعه من ذاكرتك';
+
+  @override
+  String get similarAyahTrainerStart => 'ابدأ التدريب';
+
+  @override
+  String get similarAyahTrainerFailed => 'تعذّر تحميل الموضعين. حاول مرة أخرى.';
 
   @override
   String get prayerReviewTitle => 'راجِع في صلاتك';

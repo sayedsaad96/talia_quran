@@ -193,8 +193,10 @@ class _HomeAfterPrayerAzkarCardState extends State<HomeAfterPrayerAzkarCard> {
                 children: [
                   Text(
                     l10n.afterPrayerAzkarTitle,
+                    // Panel ink, not hero ink: the card sits on a GlassPanel
+                    // that is white in light mode.
                     style: AppTypography.titleMedium.copyWith(
-                      color: skin.textOnHero,
+                      color: skin.textPrimary,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -203,7 +205,7 @@ class _HomeAfterPrayerAzkarCardState extends State<HomeAfterPrayerAzkarCard> {
                       _prayerName(l10n, window.prayer),
                     ),
                     style: AppTypography.bodySmall.copyWith(
-                      color: skin.textOnHeroMuted,
+                      color: skin.textSecondary,
                     ),
                   ),
                 ],
@@ -222,7 +224,7 @@ class _HomeAfterPrayerAzkarCardState extends State<HomeAfterPrayerAzkarCard> {
               child: Text(
                 l10n.afterPrayerAzkarDone,
                 style: AppTypography.labelSmall.copyWith(
-                  color: skin.textOnHeroMuted,
+                  color: skin.textSecondary,
                 ),
               ),
             ),

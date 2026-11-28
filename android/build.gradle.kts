@@ -35,6 +35,22 @@ subprojects {
     }
 }
 
+// The build runs in legacy KGP mode (android.builtInKotlin=false in
+// gradle.properties) because most pub plugins still apply `kotlin-android`
+// themselves. These two do the opposite: they rely on AGP's built-in Kotlin
+// and never apply KGP, so apply KGP right after AGP so their `kotlin {}`
+// blocks resolve. Remove entries once each plugin ships a version that applies
+// KGP conditionally (like firebase_core / mobile_scanner) or explicitly.
+val builtInOnlyKotlinPluginProjects = setOf(":speech_to_text", ":in_app_update")
+
+subprojects {
+    if (path in builtInOnlyKotlinPluginProjects) {
+        plugins.withId("com.android.library") {
+            pluginManager.apply("org.jetbrains.kotlin.android")
+        }
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
