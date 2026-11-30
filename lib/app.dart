@@ -23,6 +23,7 @@ import 'features/memorization_plus/presentation/world/kids_world_phase_controlle
 import 'core/router/launch_destination.dart';
 import 'core/router/quran_audio_notification_controller.dart';
 import 'core/services/quran_continuous_player_service.dart';
+import 'core/services/audio_resume_store.dart';
 
 import 'core/services/app_session_service.dart';
 import 'core/home_widget/home_widget_publisher.dart';
@@ -43,6 +44,7 @@ import 'core/theme/pure_black_cubit.dart';
 import 'features/auth/presentation/cubits/auth_cubit.dart';
 import 'features/prayer_companion/application/prayer_companion_controller.dart';
 import 'features/quran/presentation/cubits/quran_audio_player_cubit.dart';
+import 'features/quran/presentation/widgets/reciter_selector_sheet.dart';
 import 'features/settings/presentation/cubits/profile_cubit.dart';
 import 'features/app_update/presentation/cubits/app_update_cubit.dart';
 import 'features/app_update/presentation/widgets/app_update_prompt_listener.dart';
@@ -384,6 +386,15 @@ class _TaliaAppState extends State<TaliaApp> with WidgetsBindingObserver {
         }
         target = widgetWirdReadingRoute(plan, DateTime.now());
       }
+      if (target == widgetListenMarker) {
+        await _listenFromWidget();
+        return;
+      }
+      if (target == widgetReciterMarker) {
+        AppRouter.router.go(AppRoutes.home);
+        _showWidgetReciterSheet();
+        return;
+      }
       if (uri.path == '/prayer' && target != AppRoutes.home) {
         target = '$target&widgetTap=$epoch';
       }
@@ -397,6 +408,51 @@ class _TaliaAppState extends State<TaliaApp> with WidgetsBindingObserver {
         AppRouter.router.go(AppRoutes.home);
       }
     }
+  }
+
+  /// The widget play button: resume the persisted position without any
+  /// navigation. Tapping while playing pauses, while paused resumes, and from
+  /// a stopped state starts the last listened surah (Al-Fatihah otherwise).
+  Future<void> _listenFromWidget() async {
+    try {
+      final service = getIt<QuranContinuousPlayerService>();
+      final state = service.state;
+      // Kids bedtime queues are not widget-controlled.
+      if (state.isSurahQueue) return;
+      switch (state.status) {
+        case PlaybackStatus.playing:
+          await service.pause();
+        case PlaybackStatus.paused:
+          await service.resume();
+        case PlaybackStatus.loading:
+          // Already starting; another tap would fight the load.
+          break;
+        case PlaybackStatus.idle:
+        case PlaybackStatus.error:
+          final resume = getIt<AudioResumeStore>().position;
+          if (resume != null) {
+            await service.playSurah(resume.surahId, startAyah: resume.ayahNumber);
+          } else {
+            await service.playSurah(1);
+          }
+      }
+    } catch (error, stack) {
+      TaliaLogger.w('Home widget listen tap failed', error, stack);
+    }
+  }
+
+  /// Opens the existing reciter picker over the home screen; picking applies
+  /// to the app and the widget together and hot-swaps active playback.
+  void _showWidgetReciterSheet() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _hasPasswordRecovery) return;
+      final context = AppRouter
+          .router
+          .routerDelegate
+          .navigatorKey
+          .currentContext;
+      if (context != null) ReciterSelectorSheet.show(context);
+    });
   }
 
   /// The raw response is the single path for Companion and legacy actions.

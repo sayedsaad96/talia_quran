@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:talia_quran/core/home_widget/widget_snapshot.dart';
 import 'package:talia_quran/core/home_widget/widget_snapshot_source.dart';
 import 'package:talia_quran/core/identity/account_data_barrier.dart';
 import 'package:talia_quran/core/identity/record_owner_provider.dart';
@@ -166,6 +167,7 @@ void main() {
   WidgetSnapshotSource sourceFor(
     RecordOwnerProvider owner, {
     String Function()? languageCode,
+    WidgetPlaybackInfo? Function()? playback,
   }) => WidgetSnapshotSource(
     owner: owner,
     records: records,
@@ -175,6 +177,7 @@ void main() {
     isEnabled: () => enabled,
     now: () => now,
     languageCode: languageCode,
+    playback: playback,
   );
   test(
     'a guest owner gets a populated snapshot once the barrier is ready',
@@ -253,4 +256,25 @@ void main() {
       expect(snapshot.upcomingPrayers, [(key: 'fajr', at: tomorrowFajr)]);
     },
   );
+  test('live playback accessor feeds the player row', () async {
+    const live = WidgetPlaybackInfo(
+      state: 'paused',
+      surahId: 2,
+      ayahNumber: 10,
+      reciterName: 'ماهر المعيقلي',
+    );
+    final snapshot = await sourceFor(
+      const FixedRecordOwnerProvider('a'),
+      playback: () => live,
+    ).load(barrier.capture(), 'a');
+    expect(snapshot.playbackState, 'paused');
+    expect(snapshot.playbackSurahId, 2);
+    expect(snapshot.playbackAyahNumber, 10);
+    expect(snapshot.playbackReciterName, 'ماهر المعيقلي');
+    // Omitted accessor keeps the row hidden for older callers.
+    final without = await sourceFor(
+      const FixedRecordOwnerProvider('a'),
+    ).load(barrier.capture(), 'a');
+    expect(without.playbackState, isNull);
+  });
 }

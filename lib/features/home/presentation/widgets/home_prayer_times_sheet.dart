@@ -187,13 +187,13 @@ class _HomePrayerTimesSheetState extends State<HomePrayerTimesSheet>
         key: 'fajr',
         name: l10n.prayerFajr,
         time: widget.snapshot.fajr,
-        icon: TaliaIcons.sunrise,
+        icon: TaliaIcons.sunDim,
       ),
       _PrayerData(
         key: 'sunrise',
         name: l10n.prayerSunrise,
         time: widget.snapshot.sunrise,
-        icon: TaliaIcons.sun,
+        icon: TaliaIcons.sunrise,
       ),
       _PrayerData(
         key: 'dhuhr',
@@ -211,13 +211,13 @@ class _HomePrayerTimesSheetState extends State<HomePrayerTimesSheet>
         key: 'maghrib',
         name: l10n.prayerMaghrib,
         time: widget.snapshot.maghrib,
-        icon: TaliaIcons.moon,
+        icon: TaliaIcons.sunset,
       ),
       _PrayerData(
         key: 'isha',
         name: l10n.prayerIsha,
         time: widget.snapshot.isha,
-        icon: TaliaIcons.moon,
+        icon: TaliaIcons.moonStar,
       ),
     ];
 

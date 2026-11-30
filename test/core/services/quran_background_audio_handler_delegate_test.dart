@@ -32,6 +32,7 @@ void main() {
     when(
       () => player.playerStateStream,
     ).thenAnswer((_) => const Stream.empty());
+    when(() => player.duration).thenReturn(null);
     handler = QuranBackgroundAudioHandler(
       player: player,
       onPlay: () async => readerCalls.add('play'),

@@ -5,6 +5,7 @@
   "appName": "Talia Quran",
   "home": "Home",
   "quran": "Quran",
+  "quranPlaybackChannelDescription": "Notifications for the continuous Quran recitation player",
   "hifz": "Memorize",
   "azkar": "Azkar",
   "progress": "Progress",
@@ -4019,9 +4020,14 @@
   ,"settingsHomeWidgetSizeMedium": "Medium"
   ,"settingsHomeWidgetSizeLarge": "Large"
   ,"settingsHomeWidgetShowHijri": "Show Hijri date"
+  ,"settingsHomeWidgetShowPlayback": "Show recitation player"
   ,"settingsHomeWidgetShowPrayer": "Show prayer"
   ,"settingsHomeWidgetShowReviews": "Show reviews"
   ,"settingsHomeWidgetShowWird": "Show the daily portion"
+  ,"settingsHomeWidgetPreviewPlaybackTitle": "Resume recitation"
+  ,"settingsHomeWidgetPreviewPlaybackReciter": "Mishary Rashid Alafasy"
+  ,"settingsHomeWidgetLivePlaybackAyah": "{surah} · Ayah {ayah}"
+  ,"@settingsHomeWidgetLivePlaybackAyah": {"placeholders": {"surah": {"type": "String"}, "ayah": {"type": "String"}}}
   ,"settingsHomeWidgetMinOneSection": "Keep at least one item visible on the widget."
   ,"settingsHomeWidgetLiveReviewsDue": "{count, plural, =1{1 review due} other{{countText} reviews due}}"
   ,"@settingsHomeWidgetLiveReviewsDue": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}}

@@ -30,6 +30,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quran => 'القرآن';
 
   @override
+  String get quranPlaybackChannelDescription =>
+      'إشعارات مشغل التلاوة المستمرة للقرآن';
+
+  @override
   String get hifz => 'الحفظ';
 
   @override
@@ -10115,6 +10119,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsHomeWidgetShowHijri => 'إظهار التاريخ الهجري';
 
   @override
+  String get settingsHomeWidgetShowPlayback => 'إظهار مشغل التلاوة';
+
+  @override
   String get settingsHomeWidgetShowPrayer => 'إظهار الصلاة';
 
   @override
@@ -10122,6 +10129,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsHomeWidgetShowWird => 'إظهار الورد';
+
+  @override
+  String get settingsHomeWidgetPreviewPlaybackTitle => 'استكمال التلاوة';
+
+  @override
+  String get settingsHomeWidgetPreviewPlaybackReciter => 'مشاري راشد العفاسي';
+
+  @override
+  String settingsHomeWidgetLivePlaybackAyah(String surah, String ayah) {
+    return '$surah · الآية $ayah';
+  }
 
   @override
   String get settingsHomeWidgetMinOneSection =>

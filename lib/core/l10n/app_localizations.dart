@@ -133,6 +133,12 @@ abstract class AppLocalizations {
   /// **'القرآن'**
   String get quran;
 
+  /// No description provided for @quranPlaybackChannelDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات مشغل التلاوة المستمرة للقرآن'**
+  String get quranPlaybackChannelDescription;
+
   /// No description provided for @hifz.
   ///
   /// In ar, this message translates to:
@@ -16911,6 +16917,12 @@ abstract class AppLocalizations {
   /// **'إظهار التاريخ الهجري'**
   String get settingsHomeWidgetShowHijri;
 
+  /// No description provided for @settingsHomeWidgetShowPlayback.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار مشغل التلاوة'**
+  String get settingsHomeWidgetShowPlayback;
+
   /// No description provided for @settingsHomeWidgetShowPrayer.
   ///
   /// In ar, this message translates to:
@@ -16928,6 +16940,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إظهار الورد'**
   String get settingsHomeWidgetShowWird;
+
+  /// No description provided for @settingsHomeWidgetPreviewPlaybackTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استكمال التلاوة'**
+  String get settingsHomeWidgetPreviewPlaybackTitle;
+
+  /// No description provided for @settingsHomeWidgetPreviewPlaybackReciter.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاري راشد العفاسي'**
+  String get settingsHomeWidgetPreviewPlaybackReciter;
+
+  /// No description provided for @settingsHomeWidgetLivePlaybackAyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'{surah} · الآية {ayah}'**
+  String settingsHomeWidgetLivePlaybackAyah(String surah, String ayah);
 
   /// No description provided for @settingsHomeWidgetMinOneSection.
   ///

@@ -5,6 +5,7 @@ import '../../features/memorization_plus/domain/repositories/memorization_plus_r
 import '../experience/experience_feature_flags.dart';
 import '../home_widget/home_widget_publisher.dart';
 import '../home_widget/platform_home_widget_bridge.dart';
+import '../home_widget/widget_playback_binder.dart';
 import '../home_widget/widget_section_preferences.dart';
 import '../home_widget/widget_snapshot_source.dart';
 import '../identity/account_data_barrier.dart';
@@ -13,8 +14,10 @@ import '../l10n/locale_cubit.dart';
 import '../memorization/memorization_path_resolver.dart';
 import '../progress/progress_changed_reason.dart';
 import '../progress/progress_events_bus.dart';
+import '../services/audio_resume_store.dart';
 import '../services/hijri_date_adjustment.dart';
 import '../services/prayer_times_service.dart';
+import '../services/quran_reciter_service.dart';
 
 Future<void> registerHomeWidget(GetIt getIt) async {
   final owner = getIt<RecordOwnerProvider>();
@@ -35,6 +38,9 @@ Future<void> registerHomeWidget(GetIt getIt) async {
   bool flagOn() =>
       adult &&
       getIt<ExperienceFlags>().isEnabled(ExperienceFeature.homeWidget);
+  // The binder is created after the publisher; the source reads it through
+  // this closure so a full refresh always embeds the current playback row.
+  WidgetPlaybackBinder? playbackBinder;
   final source = WidgetSnapshotSource(
     owner: owner,
     records: getIt<MemorizationPlusRepository>(),
@@ -43,6 +49,7 @@ Future<void> registerHomeWidget(GetIt getIt) async {
     khatmah: khatmah,
     isEnabled: flagOn,
     sections: WidgetSectionPreferences(getIt<SharedPreferences>()),
+    playback: () => playbackBinder?.currentInfo,
     languageCode: () => getIt<LocaleCubit>().state.languageCode,
     hijriOffsetDays: () => getIt.isRegistered<HijriDateAdjustment>()
         ? getIt<HijriDateAdjustment>().days
@@ -77,5 +84,23 @@ Future<void> registerHomeWidget(GetIt getIt) async {
     publisher,
     dispose: (value) => value.dispose(),
   );
+  // The player service factory attaches this binder lazily (never during
+  // configureDependencies); the reciter is a plain preference service.
+  final binder = WidgetPlaybackBinder(
+    publisher: publisher,
+    reciterName: () {
+      final reciter = getIt<QuranReciterService>().currentReciter.value;
+      return getIt<LocaleCubit>().state.languageCode == 'en'
+          ? reciter.nameEn
+          : reciter.nameAr;
+    },
+    resumePosition: () => getIt<AudioResumeStore>().position,
+  );
+  playbackBinder = binder;
+  getIt.registerSingleton<WidgetPlaybackBinder>(
+    binder,
+    dispose: (value) => value.dispose(),
+  );
+  binder.attachReciter(getIt<QuranReciterService>());
   await publisher.start();
 }

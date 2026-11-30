@@ -23,6 +23,7 @@ final class WidgetSnapshotSource {
     required this.khatmah,
     required this.isEnabled,
     this.sections,
+    this.playback,
     DateTime Function()? now,
     String Function()? languageCode,
     int Function()? hijriOffsetDays,
@@ -36,6 +37,11 @@ final class WidgetSnapshotSource {
   final KhatmahRepository khatmah;
   final bool Function() isEnabled;
   final WidgetSectionPreferences? sections;
+
+  /// Live (or resume-backed) Quran playback info for the player row. Null
+  /// keeps the row hidden. Read synchronously at load time so a full refresh
+  /// never overwrites live state with stale defaults.
+  final WidgetPlaybackInfo? Function()? playback;
   final DateTime Function() now;
 
   /// App language (`ar`/`en`) the native renderer should use.
@@ -125,6 +131,8 @@ final class WidgetSnapshotSource {
       showReviews: choices?.showReviews ?? true,
       showWird: choices?.showWird ?? true,
       showHijri: choices?.showHijri ?? true,
+      showPlayback: choices?.showPlayback ?? true,
+      playback: playback?.call(),
       activePlan: plan,
       now: instant,
     );

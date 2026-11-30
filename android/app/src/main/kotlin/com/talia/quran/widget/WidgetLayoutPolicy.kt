@@ -60,6 +60,9 @@ object WidgetLayoutPolicy {
                     wirdDone = null,
                     wirdTotal = null,
                     showWirdAction = false,
+                    playbackTitle = null,
+                    playbackReciter = null,
+                    playbackPlaying = false,
                 )
             }
             WidgetSize.MEDIUM -> rows.copy(

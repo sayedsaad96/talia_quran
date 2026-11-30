@@ -145,6 +145,7 @@ class TaliaHomeWidgetProvider : AppWidgetProvider() {
         val layout = if (arabic) R.layout.talia_home_widget_rtl else R.layout.talia_home_widget
         val views = RemoteViews(context.packageName, layout)
         setTextRow(views, R.id.widget_hijri, rows.hijriLine, link(context, ""))
+        setPlaybackRow(views, context, rows)
         setIconRow(
             views,
             R.id.widget_prayer_row,
@@ -210,11 +211,13 @@ class TaliaHomeWidgetProvider : AppWidgetProvider() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         views.setColorStateList(R.id.widget_root, "setBackgroundTintList", R.color.widget_background)
         views.setColor(R.id.widget_prayer, "setTextColor", R.color.widget_text_primary)
+        views.setColor(R.id.widget_playback_title, "setTextColor", R.color.widget_text_primary)
         for (id in intArrayOf(
             R.id.widget_hijri,
             R.id.widget_review,
             R.id.widget_wird,
             R.id.widget_wird_range,
+            R.id.widget_playback_reciter,
             R.id.widget_empty,
         )) {
             views.setColor(id, "setTextColor", R.color.widget_text_secondary)
@@ -231,6 +234,7 @@ class TaliaHomeWidgetProvider : AppWidgetProvider() {
             R.id.widget_prayer_icon,
             R.id.widget_review_icon,
             R.id.widget_wird_icon,
+            R.id.widget_playback_button,
         )) {
             views.setColorStateList(id, "setImageTintList", R.color.widget_progress)
         }
@@ -260,6 +264,36 @@ class TaliaHomeWidgetProvider : AppWidgetProvider() {
         if (text != null) views.setTextViewText(textId, text)
         views.setOnClickPendingIntent(rowId, pendingIntent)
         views.setOnClickPendingIntent(textId, pendingIntent)
+    }
+
+    // The button and title share the `listen` action; the reciter line opens
+    // the in-app picker, which stays in sync with the app's reciter.
+    private fun setPlaybackRow(
+        views: RemoteViews,
+        context: Context,
+        rows: WidgetRows,
+    ) {
+        val title = rows.playbackTitle
+        val rowVisibility = if (title == null) View.GONE else View.VISIBLE
+        views.setViewVisibility(R.id.widget_playback_row, rowVisibility)
+        views.setViewVisibility(R.id.widget_playback_title, rowVisibility)
+        views.setViewVisibility(
+            R.id.widget_playback_reciter,
+            if (title != null && rows.playbackReciter != null) View.VISIBLE else View.GONE,
+        )
+        if (title == null) return
+        views.setTextViewText(R.id.widget_playback_title, title)
+        views.setImageViewResource(
+            R.id.widget_playback_button,
+            if (rows.playbackPlaying) R.drawable.ic_widget_pause else R.drawable.ic_widget_play,
+        )
+        views.setOnClickPendingIntent(R.id.widget_playback_button, link(context, "listen"))
+        views.setOnClickPendingIntent(R.id.widget_playback_title, link(context, "listen"))
+        val reciter = rows.playbackReciter
+        if (reciter != null) {
+            views.setTextViewText(R.id.widget_playback_reciter, reciter)
+            views.setOnClickPendingIntent(R.id.widget_playback_reciter, link(context, "reciter"))
+        }
     }
 
     // Each URI identifies its own immutable intent. The plugin supplies the
@@ -307,6 +341,8 @@ class TaliaHomeWidgetProvider : AppWidgetProvider() {
         wirdRange = { from, to ->
             context.getString(R.string.widget_wird_range, from, to)
         },
+        playbackIdle = context.getString(R.string.widget_playback_idle),
+        playbackAyah = { ayah -> context.getString(R.string.widget_playback_ayah, ayah) },
     )
 
     private fun snapshotJson(context: Context): String? = try {

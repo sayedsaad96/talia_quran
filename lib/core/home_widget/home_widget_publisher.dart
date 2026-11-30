@@ -257,6 +257,40 @@ final class HomeWidgetPublisher {
     }
   }
 
+  /// Merges live Quran playback fields into the published snapshot and
+  /// redraws the widget. A no-op while the widget is disabled, cleared, or an
+  /// account transition is in flight — the next full refresh embeds fresh
+  /// state through the source anyway. Updates [latestSnapshot] only when the
+  /// merged snapshot differs, so a repeated publish converges without a loop.
+  Future<void> updatePlayback({
+    required String? playbackState,
+    required int? playbackSurahId,
+    required int? playbackAyahNumber,
+    required String? playbackReciterName,
+  }) async {
+    if (_disposed || !_flagEnabled || !_ready) return;
+    final current = _latestSnapshot.value;
+    if (current == null) return;
+    if (current.playbackState == playbackState &&
+        current.playbackSurahId == playbackSurahId &&
+        current.playbackAyahNumber == playbackAyahNumber &&
+        current.playbackReciterName == playbackReciterName) {
+      return;
+    }
+    final next = current.withPlayback(
+      playbackState: playbackState,
+      playbackSurahId: playbackSurahId,
+      playbackAyahNumber: playbackAyahNumber,
+      playbackReciterName: playbackReciterName,
+    );
+    await _enqueue(() async {
+      if (!_ready || _disposed) return;
+      await bridge.save(snapshotKey, jsonEncode(next.toJson()));
+      await bridge.requestUpdate();
+      if (!_disposed) _latestSnapshot.value = next;
+    });
+  }
+
   bool _current(int revision) => !_disposed && revision == _revision;
 
   bool _authorized(int revision, AccountDataLease lease, String ownerId) {

@@ -463,6 +463,74 @@ void main() {
       expect(nextDay['dueReviewCount'], 4);
       expect(nextDay.containsKey('reviewsSettled'), isFalse);
     });
+
+    test('playback info rides on non-empty snapshots and hides when off', () {
+      const playback = WidgetPlaybackInfo(
+        state: 'playing',
+        surahId: 18,
+        ayahNumber: 2,
+        reciterName: 'مشاري راشد العفاسي',
+      );
+      final snapshot = buildWidgetSnapshot(
+        enabled: true,
+        isAdult: true,
+        signedOutOrSwitching: false,
+        today: _snapshot(now),
+        tomorrow: null,
+        dueReviewCount: 1,
+        activePlan: null,
+        now: now,
+        playback: playback,
+      );
+      final json = snapshot.toJson();
+      expect(json['playbackState'], 'playing');
+      expect(json['playbackSurahId'], 18);
+      expect(json['playbackAyahNumber'], 2);
+      expect(json['playbackReciterName'], 'مشاري راشد العفاسي');
+
+      final hidden = buildWidgetSnapshot(
+        enabled: true,
+        isAdult: true,
+        signedOutOrSwitching: false,
+        today: _snapshot(now),
+        tomorrow: null,
+        dueReviewCount: 1,
+        activePlan: null,
+        now: now,
+        showPlayback: false,
+        playback: playback,
+      );
+      final hiddenJson = hidden.toJson();
+      expect(hiddenJson['showPlayback'], isFalse);
+      expect(hiddenJson.containsKey('playbackState'), isFalse);
+    });
+
+    test('withPlayback merges live state and drops invalid states', () {
+      final snapshot = const WidgetSnapshot(dueReviewCount: 3).withPlayback(
+        playbackState: 'paused',
+        playbackSurahId: 2,
+        playbackAyahNumber: 34,
+        playbackReciterName: 'ماهر المعيقلي',
+      );
+      expect(snapshot.playbackState, 'paused');
+      expect(snapshot.dueReviewCount, 3);
+      final json = snapshot.toJson();
+      expect(json['playbackState'], 'paused');
+      expect(json['playbackSurahId'], 2);
+
+      // Anything outside the allow-list is never written, so the native row
+      // stays hidden even if a hostile or buggy caller passes garbage.
+      final bogus = snapshot.withPlayback(
+        playbackState: 'hacked',
+        playbackSurahId: 999,
+        playbackAyahNumber: 999,
+        playbackReciterName: '<script>',
+      );
+      final bogusJson = bogus.toJson();
+      expect(bogusJson.containsKey('playbackState'), isFalse);
+      expect(bogusJson.containsKey('playbackSurahId'), isFalse);
+      expect(bogusJson.containsKey('playbackReciterName'), isFalse);
+    });
   });
 }
 

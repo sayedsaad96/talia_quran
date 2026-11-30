@@ -161,6 +161,7 @@ class _HomeWidgetOptionsState extends State<HomeWidgetOptions>
     final showReviews = sections?.showReviews ?? true;
     final showWird = sections?.showWird ?? true;
     final showHijri = sections?.showHijri ?? true;
+    final showPlayback = sections?.showPlayback ?? true;
     final override = widget.previewSnapshot;
     if (override != null || !getIt.isRegistered<HomeWidgetPublisher>()) {
       return _WidgetPreview(
@@ -170,6 +171,7 @@ class _HomeWidgetOptionsState extends State<HomeWidgetOptions>
         showReviews: showReviews,
         showWird: showWird,
         showHijri: showHijri,
+        showPlayback: showPlayback,
         onSizeChanged: (next) => setState(() => _previewSize = next),
       );
     }
@@ -182,6 +184,7 @@ class _HomeWidgetOptionsState extends State<HomeWidgetOptions>
         showReviews: showReviews,
         showWird: showWird,
         showHijri: showHijri,
+        showPlayback: showPlayback,
         onSizeChanged: (next) => setState(() => _previewSize = next),
       ),
     );
@@ -318,6 +321,17 @@ class _HomeWidgetOptionsState extends State<HomeWidgetOptions>
               write: sections.setShowHijri,
             ),
           ),
+          SettingsSwitchTile(
+            icon: TaliaIcons.play,
+            title: l10n.settingsHomeWidgetShowPlayback,
+            value: sections.showPlayback,
+            onChanged: (value) => _toggleSection(
+              sections,
+              currentValue: sections.showPlayback,
+              nextValue: value,
+              write: sections.setShowPlayback,
+            ),
+          ),
         ],
       ],
     );
@@ -332,6 +346,7 @@ class _WidgetPreview extends StatelessWidget {
     required this.showReviews,
     required this.showWird,
     required this.showHijri,
+    required this.showPlayback,
     required this.onSizeChanged,
   });
 
@@ -341,6 +356,7 @@ class _WidgetPreview extends StatelessWidget {
   final bool showReviews;
   final bool showWird;
   final bool showHijri;
+  final bool showPlayback;
   final ValueChanged<_PreviewSize> onSizeChanged;
 
   @override
@@ -359,6 +375,7 @@ class _WidgetPreview extends StatelessWidget {
       showReviews: showReviews,
       showWird: showWird,
       showHijri: showHijri,
+      showPlayback: showPlayback,
       size: size,
     );
 
@@ -459,6 +476,39 @@ class _WidgetPreview extends StatelessWidget {
                             ),
                           ),
                         ),
+                      if (model.playbackTitle != null) ...[
+                        _PreviewIconRow(
+                          icon: model.playbackPlaying
+                              ? TaliaIcons.pause
+                              : TaliaIcons.play,
+                          iconSize: 16,
+                          color: palette.progress,
+                          child: Text(
+                            model.playbackTitle!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.titleSmall.copyWith(
+                              color: palette.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        if (model.playbackReciter != null)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              start: 24,
+                              top: 2,
+                            ),
+                            child: Text(
+                              model.playbackReciter!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: palette.secondary,
+                              ),
+                            ),
+                          ),
+                      ],
                       if (model.prayer != null)
                         _PreviewIconRow(
                           icon: TaliaIcons.prayer,
@@ -600,6 +650,9 @@ final class _PreviewContent {
     this.wirdRange,
     this.wirdProgress,
     this.showWirdAction = false,
+    this.playbackTitle,
+    this.playbackReciter,
+    this.playbackPlaying = false,
   });
 
   final String? hijri;
@@ -609,6 +662,9 @@ final class _PreviewContent {
   final String? wirdRange;
   final double? wirdProgress;
   final bool showWirdAction;
+  final String? playbackTitle;
+  final String? playbackReciter;
+  final bool playbackPlaying;
 
   bool get isEmpty =>
       hijri == null && prayer == null && review == null && wird == null;
@@ -621,6 +677,7 @@ final class _PreviewContent {
     required bool showReviews,
     required bool showWird,
     required bool showHijri,
+    required bool showPlayback,
     required _PreviewSize size,
   }) {
     final full = snapshot == null
@@ -630,6 +687,7 @@ final class _PreviewContent {
             showReviews: showReviews,
             showWird: showWird,
             showHijri: showHijri,
+            showPlayback: showPlayback,
           )
         : _fromSnapshot(
             l10n: l10n,
@@ -639,6 +697,7 @@ final class _PreviewContent {
             showReviews: showReviews,
             showWird: showWird,
             showHijri: showHijri,
+            showPlayback: showPlayback,
           );
 
     return switch (size) {
@@ -648,6 +707,9 @@ final class _PreviewContent {
         prayer: full.prayer,
         review: full.review,
         wird: full.wird,
+        playbackTitle: full.playbackTitle,
+        playbackReciter: full.playbackReciter,
+        playbackPlaying: full.playbackPlaying,
       ),
       _PreviewSize.large => full,
     };
@@ -674,6 +736,7 @@ final class _PreviewContent {
     required bool showReviews,
     required bool showWird,
     required bool showHijri,
+    required bool showPlayback,
   }) {
     return _PreviewContent(
       hijri: showHijri ? l10n.settingsHomeWidgetPreviewHijri : null,
@@ -683,6 +746,12 @@ final class _PreviewContent {
       wirdRange: showWird ? l10n.settingsHomeWidgetPreviewWirdRange : null,
       wirdProgress: showWird ? 1 / 3 : null,
       showWirdAction: showWird,
+      playbackTitle: showPlayback
+          ? l10n.settingsHomeWidgetPreviewPlaybackTitle
+          : null,
+      playbackReciter: showPlayback
+          ? l10n.settingsHomeWidgetPreviewPlaybackReciter
+          : null,
     );
   }
 
@@ -694,6 +763,7 @@ final class _PreviewContent {
     required bool showReviews,
     required bool showWird,
     required bool showHijri,
+    required bool showPlayback,
   }) {
     final locale = isArabic ? 'ar' : 'en';
     String numText(int value) => LocaleNumberFormatter.number(value, locale);
@@ -762,6 +832,31 @@ final class _PreviewContent {
       }
     }
 
+    String? playbackTitle;
+    String? playbackReciter;
+    var playbackPlaying = false;
+    if (showPlayback && snapshot.playbackState != null) {
+      playbackPlaying = snapshot.playbackState == 'playing';
+      playbackReciter = snapshot.playbackReciterName;
+      final surahId = snapshot.playbackSurahId;
+      final ayah = snapshot.playbackAyahNumber;
+      if (surahId != null &&
+          ayah != null &&
+          surahId >= 1 &&
+          surahId <= 114 &&
+          ayah >= 1) {
+        final surah = isArabic
+            ? SurahNames.nameAr(surahId)
+            : SurahNames.nameEn(surahId);
+        playbackTitle = l10n.settingsHomeWidgetLivePlaybackAyah(
+          surah,
+          numText(ayah),
+        );
+      } else {
+        playbackTitle = l10n.settingsHomeWidgetPreviewPlaybackTitle;
+      }
+    }
+
     return _PreviewContent(
       hijri: hijri,
       prayer: prayer,
@@ -770,6 +865,9 @@ final class _PreviewContent {
       wirdRange: wirdRange,
       wirdProgress: wirdProgress,
       showWirdAction: showWirdAction,
+      playbackTitle: playbackTitle,
+      playbackReciter: playbackReciter,
+      playbackPlaying: playbackPlaying,
     );
   }
 

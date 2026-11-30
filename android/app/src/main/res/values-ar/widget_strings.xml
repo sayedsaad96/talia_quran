@@ -7,6 +7,10 @@
     <string name="widget_prayer_unset">اضبط مواقيت الصلاة</string>
     <string name="widget_wird_range">ص %1$d–%2$d</string>
     <string name="widget_wird_action">أكمل وردك</string>
+    <string name="widget_playback_idle">تشغيل التلاوة</string>
+    <string name="widget_playback_ayah">الآية %1$d</string>
+    <string name="widget_preview_playback">استكمال التلاوة</string>
+    <string name="widget_preview_reciter">مشاري راشد العفاسي</string>
     <string name="widget_preview_hijri">١٥ رمضان ١٤٤٧</string>
     <string name="widget_preview_prayer">الفجر · ٥:١٢ ص</string>
     <string name="widget_preview_review">أنجزت مراجعاتك</string>

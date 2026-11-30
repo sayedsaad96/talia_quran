@@ -28,6 +28,14 @@ void main() {
         widgetDeepLinkDestination(Uri.parse('talia://widget/wird')),
         widgetWirdMarker,
       );
+      expect(
+        widgetDeepLinkDestination(Uri.parse('talia://widget/listen')),
+        widgetListenMarker,
+      );
+      expect(
+        widgetDeepLinkDestination(Uri.parse('talia://widget/reciter')),
+        widgetReciterMarker,
+      );
       for (final value in [
         'talia://widget/unknown',
         'https://widget/review',

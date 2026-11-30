@@ -26,6 +26,7 @@ void main() {
     when(() => player.position).thenReturn(Duration.zero);
     when(() => player.bufferedPosition).thenReturn(Duration.zero);
     when(() => player.speed).thenReturn(1);
+    when(() => player.duration).thenReturn(null);
     session = QuranReaderMediaSession();
     handler = QuranBackgroundAudioHandler(
       player: player,

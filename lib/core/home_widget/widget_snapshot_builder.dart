@@ -26,6 +26,8 @@ WidgetSnapshot buildWidgetSnapshot({
   bool showReviews = true,
   bool showWird = true,
   bool showHijri = true,
+  bool showPlayback = true,
+  WidgetPlaybackInfo? playback,
 }) {
   if (!enabled || !isAdult || signedOutOrSwitching) {
     return const WidgetSnapshot.empty();
@@ -87,8 +89,13 @@ WidgetSnapshot buildWidgetSnapshot({
       showReviews: showReviews,
       showWird: showWird,
       showHijri: showHijri,
+      showPlayback: showPlayback,
       nextDay: nextDay,
       reviewCounts: reviewCounts,
+      playbackState: playback?.state,
+      playbackSurahId: playback?.surahId,
+      playbackAyahNumber: playback?.ayahNumber,
+      playbackReciterName: playback?.reciterName,
     );
   }
   return WidgetSnapshot(
@@ -112,8 +119,13 @@ WidgetSnapshot buildWidgetSnapshot({
     showReviews: showReviews,
     showWird: showWird,
     showHijri: showHijri,
+    showPlayback: showPlayback,
     nextDay: nextDay,
     reviewCounts: reviewCounts,
+    playbackState: playback?.state,
+    playbackSurahId: playback?.surahId,
+    playbackAyahNumber: playback?.ayahNumber,
+    playbackReciterName: playback?.reciterName,
   );
 }
 

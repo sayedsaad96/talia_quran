@@ -12,6 +12,7 @@ import '../sync/group_khatmah_environment.dart';
 import '../../features/group_khatmah/domain/repositories/group_khatmah_repository.dart';
 import '../home_widget/home_widget_publisher.dart';
 import '../home_widget/platform_home_widget_bridge.dart';
+import '../home_widget/widget_playback_binder.dart';
 import 'kids_remote_plan_injection.dart';
 import 'kids_encouragement_injection.dart';
 import '../../features/memorization_plus/data/repositories/kids_legacy_split_recovery_repository_impl.dart';
@@ -763,11 +764,17 @@ Future<void> configureDependencies({
       // Constructing AudioPlayer() while splash init is still running can
       // deadlock the Android platform channel and freeze the splash screen.
       getIt<AudioResumeStore>().attach(service);
+      if (getIt.isRegistered<WidgetPlaybackBinder>()) {
+        getIt<WidgetPlaybackBinder>().attachPlayer(service);
+      }
       return service;
     },
     dispose: (service) {
       if (getIt.isRegistered<AudioResumeStore>()) {
         getIt<AudioResumeStore>().detach();
+      }
+      if (getIt.isRegistered<WidgetPlaybackBinder>()) {
+        getIt<WidgetPlaybackBinder>().detachPlayer();
       }
       service.dispose();
     },

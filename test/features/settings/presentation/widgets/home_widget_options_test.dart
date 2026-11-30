@@ -118,7 +118,7 @@ void main() {
       expect(find.text(l10n.settingsHomeWidgetShowPrayer), findsOneWidget);
       expect(find.text(l10n.settingsHomeWidgetShowHijri), findsOneWidget);
 
-      // Turn off prayer, reviews, and wird; hijri remains as the last visible section.
+      // Turn off prayer, reviews, and wird; hijri and playback remain.
       await tester.tap(find.byType(Switch).at(0));
       await tester.pump();
       expect(sections.showPrayer, isFalse);
@@ -131,6 +131,12 @@ void main() {
       expect(sections.showReviews, isFalse);
       expect(sections.showWird, isFalse);
       expect(sections.showHijri, isTrue);
+      expect(sections.showPlayback, isTrue);
+
+      // Turning off playback still leaves hijri, so it is allowed.
+      await tester.tap(find.byType(Switch).at(4));
+      await tester.pump();
+      expect(sections.showPlayback, isFalse);
 
       // Attempting to turn off the last remaining section is prevented.
       await tester.tap(find.byType(Switch).at(3));

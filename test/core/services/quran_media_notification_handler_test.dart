@@ -30,6 +30,7 @@ void main() {
     when(() => player.position).thenReturn(const Duration(seconds: 2));
     when(() => player.bufferedPosition).thenReturn(const Duration(seconds: 4));
     when(() => player.speed).thenReturn(1);
+    when(() => player.duration).thenReturn(null);
     handler = QuranBackgroundAudioHandler(
       player: player,
       onPlay: () async {},

@@ -26,6 +26,28 @@
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="1"
+        android:text="@string/widget_preview_playback"
+        android:textAppearance="@android:style/TextAppearance.Material.Medium"
+        android:textColor="@color/widget_text_primary"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="@string/widget_preview_reciter"
+        android:textAppearance="@android:style/TextAppearance.Material.Small"
+        android:textColor="@color/widget_text_secondary" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
         android:text="@string/widget_preview_prayer"
         android:textAppearance="@android:style/TextAppearance.Material.Medium"
         android:textColor="@color/widget_text_primary"

@@ -55,6 +55,9 @@ abstract final class TaliaIcons {
   static const IconData sun = IconData(0xe01c, fontFamily: 'TaliaIcons');
   static const IconData moon = IconData(0xe01d, fontFamily: 'TaliaIcons');
   static const IconData sunrise = IconData(0xe01e, fontFamily: 'TaliaIcons');
+  static const IconData sunset = IconData(0xe0ab, fontFamily: 'TaliaIcons');
+  static const IconData sunDim = IconData(0xe0ac, fontFamily: 'TaliaIcons');
+  static const IconData moonStar = IconData(0xe0ad, fontFamily: 'TaliaIcons');
   static const IconData cloudSun = IconData(0xe01f, fontFamily: 'TaliaIcons');
   static const IconData themeAuto = IconData(0xe020, fontFamily: 'TaliaIcons');
   static const IconData contrast = IconData(0xe021, fontFamily: 'TaliaIcons');
@@ -401,6 +404,12 @@ abstract final class TaliaKidsIcons {
   static const IconData moon = IconData(0xe01d, fontFamily: 'TaliaIconsKids');
   static const IconData sunrise = IconData(
     0xe01e,
+    fontFamily: 'TaliaIconsKids',
+  );
+  static const IconData sunset = IconData(0xe0ab, fontFamily: 'TaliaIconsKids');
+  static const IconData sunDim = IconData(0xe0ac, fontFamily: 'TaliaIconsKids');
+  static const IconData moonStar = IconData(
+    0xe0ad,
     fontFamily: 'TaliaIconsKids',
   );
   static const IconData cloudSun = IconData(
@@ -901,6 +910,9 @@ const Map<int, IconData> taliaKidsVariants = <int, IconData>{
   0xe01c: TaliaKidsIcons.sun,
   0xe01d: TaliaKidsIcons.moon,
   0xe01e: TaliaKidsIcons.sunrise,
+  0xe0ab: TaliaKidsIcons.sunset,
+  0xe0ac: TaliaKidsIcons.sunDim,
+  0xe0ad: TaliaKidsIcons.moonStar,
   0xe01f: TaliaKidsIcons.cloudSun,
   0xe020: TaliaKidsIcons.themeAuto,
   0xe021: TaliaKidsIcons.contrast,
@@ -1076,6 +1088,9 @@ const Map<String, IconData> taliaIconsByName = <String, IconData>{
   'sun': TaliaIcons.sun,
   'moon': TaliaIcons.moon,
   'sunrise': TaliaIcons.sunrise,
+  'sunset': TaliaIcons.sunset,
+  'sunDim': TaliaIcons.sunDim,
+  'moonStar': TaliaIcons.moonStar,
   'cloudSun': TaliaIcons.cloudSun,
   'themeAuto': TaliaIcons.themeAuto,
   'contrast': TaliaIcons.contrast,

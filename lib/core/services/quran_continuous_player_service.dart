@@ -5,6 +5,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/surah_names.dart';
+import '../theme/app_colors.dart';
 import '../utils/talia_logger.dart';
 import 'audio_lifecycle_manager.dart';
 import 'quran_background_audio_handler.dart';
@@ -169,6 +170,12 @@ class QuranContinuousPlayerService {
       'التلاوة غير محمّلة على جهازك. اتصل بالإنترنت أو حمّل السورة '
       'للاستماع دون اتصال';
 
+  static const String _midPlaybackFailureMessage =
+      'انقطعت التلاوة بسبب مشكلة في الاتصال. تحقق من الإنترنت ثم أعد التشغيل';
+
+  /// Retries of one ayah before the player moves on to the next one.
+  static const int _maxAyahRetries = 1;
+
   final QuranRepository _quranRepository;
   final QuranReciterService _reciterService;
 
@@ -229,6 +236,15 @@ class QuranContinuousPlayerService {
   List<Ayah> _tail = [];
   Future<void> _sleepOps = Future<void>.value();
   late final SleepTimer _sleepTimer;
+
+  /// Serialized recovery runs: rapid consecutive error events for the same
+  /// failure must not interleave.
+  Future<void> _errorOps = Future<void>.value();
+
+  /// Retries already spent on the last failed ayah; reset when a different
+  /// index fails or a new playlist loads.
+  int _lastFailedIndex = -1;
+  int _errorRetriesForIndex = 0;
   bool _playerSettingsTouched = false;
   int _currentIndex = -1;
   PlayScope _activeScope = PlayScope.surah;
@@ -246,6 +262,7 @@ class QuranContinuousPlayerService {
 
   StreamSubscription<int?>? _currentIndexSub;
   StreamSubscription<PlayerState>? _playerStateSub;
+  StreamSubscription<PlayerException>? _errorSub;
 
   // ---------------------------------------------------------------------------
   // Listener setup
@@ -301,6 +318,112 @@ class QuranContinuousPlayerService {
           break;
       }
     });
+
+    // just_audio halts on load/buffer errors (maxSkipsOnError defaults to 0)
+    // and nothing else listens here: without recovery a single failed fetch
+    // kills the rest of the surah and the user must restart it.
+    _errorSub = _player.errorStream.listen(_enqueueErrorRecovery);
+  }
+
+  /// Serialized: queue edits for quick consecutive errors must not interleave.
+  void _enqueueErrorRecovery(PlayerException error) {
+    final run = _errorOps.then((_) => _recoverFromPlaybackError(error));
+    _errorOps = run.then((_) {}, onError: (Object _) {});
+  }
+
+  /// Recovers when the engine fails to load or buffer an ayah mid-playlist
+  /// (network drop, HTTP error, missing file): retries the same ayah once,
+  /// then continues the surah from the next one, and only surfaces an error
+  /// when there is nothing left to continue with.
+  Future<void> _recoverFromPlaybackError(PlayerException error) async {
+    if (_handsFreeOwner.isDisposed || _handsFreeOwner.isReserved) return;
+    // An in-flight load or a cleared session owns the player; this error is
+    // from a stale source.
+    if (_mediaSession.isLoading || _mediaSession.generation == null) return;
+    if (_queue.isEmpty) return;
+    final failedIndex =
+        (error.index != null &&
+            error.index! >= 0 &&
+            error.index! < _queue.length)
+        ? error.index!
+        : _currentIndex;
+    if (failedIndex < 0 || failedIndex >= _queue.length) return;
+    if (failedIndex != _lastFailedIndex) {
+      _lastFailedIndex = failedIndex;
+      _errorRetriesForIndex = 0;
+    }
+    try {
+      final ayah = _queue[failedIndex];
+      TaliaLogger.w(
+        'Quran playback error at surah ${ayah.surahId} ayah '
+        '${ayah.numberInSurah}: code ${error.code}, ${error.message}',
+        error,
+      );
+      if (_errorRetriesForIndex < _maxAyahRetries) {
+        // Transient failures usually clear on an immediate re-load.
+        _errorRetriesForIndex++;
+        await _reloadQueueAt(failedIndex);
+        return;
+      }
+      // The ayah is unrecoverable: keep the surah going from the next one.
+      final target = nextDistinctIndex<Ayah>(_queue, failedIndex);
+      if (target != null) {
+        await _reloadQueueAt(target);
+        return;
+      }
+      // End of queue: nothing to continue with — surface the failure instead
+      // of dying silently.
+      try {
+        await _player.pause();
+      } catch (_) {}
+      _emitState(
+        _stateNotifier.value.copyWith(
+          status: PlaybackStatus.error,
+          errorMessage: _midPlaybackFailureMessage,
+        ),
+      );
+    } catch (e, stack) {
+      TaliaLogger.w('Quran playback error recovery failed', e, stack);
+      _emitState(
+        _stateNotifier.value.copyWith(
+          status: PlaybackStatus.error,
+          errorMessage: _midPlaybackFailureMessage,
+        ),
+      );
+    }
+  }
+
+  /// Re-prepares the current playlist at [index] and resumes playing.
+  /// Recovery uses a fresh load instead of seek: after an error the Android
+  /// engine is idle, where seek is a no-op, so re-loading is the only way
+  /// back into playback.
+  Future<void> _reloadQueueAt(int index) async {
+    final queue = _queue;
+    final generation = _mediaSession.generation;
+    final reciter = _activeReciterOrDefault();
+    final mediaItems = _buildMediaItems(reciter);
+    final sources = await _buildAudioSources(reciter, queue, mediaItems);
+    if (!identical(_queue, queue) || _mediaSession.generation != generation) {
+      return;
+    }
+    if (index < 0 || index >= sources.length) return;
+    await _player.stop();
+    if (!identical(_queue, queue) || _mediaSession.generation != generation) {
+      return;
+    }
+    await _player.setAudioSources(
+      sources,
+      initialIndex: index,
+      initialPosition: Duration.zero,
+    );
+    if (!identical(_queue, queue) || _mediaSession.generation != generation) {
+      return;
+    }
+    if (_playerSettingsTouched || !_repeat.isDefault || _endOfSurahActive) {
+      await _applyPlayerSettings();
+    }
+    unawaited(_player.play());
+    _emitState(_stateNotifier.value.copyWith(status: PlaybackStatus.playing));
   }
 
   void _emitState(ContinuousPlaybackState newState) {
@@ -757,6 +880,8 @@ class QuranContinuousPlayerService {
       }
 
       _currentIndex = startIndex;
+      _lastFailedIndex = -1;
+      _errorRetriesForIndex = 0;
       _mediaSession.prepare(
         generation: generation,
         items: mediaItems,
@@ -1276,6 +1401,7 @@ class QuranContinuousPlayerService {
     if (_sleepChoice != SleepTimerChoice.off) _sleepTimer.cancel();
     _currentIndexSub?.cancel();
     _playerStateSub?.cancel();
+    _errorSub?.cancel();
     unawaited(_backgroundAudioHandler?.disposeHandler());
     unawaited(_player.dispose());
     _stateNotifier.dispose();
@@ -1324,6 +1450,9 @@ class QuranContinuousPlayerService {
         config: AudioServiceConfig(
           androidNotificationChannelId: 'com.talia.quran.channel.audio',
           androidNotificationChannelName: _mediaMetadata.channelName,
+          androidNotificationChannelDescription:
+              _mediaMetadata.channelDescription,
+          notificationColor: AppColors.gold,
           androidNotificationOngoing: true,
           androidStopForegroundOnPause: true,
           androidNotificationIcon: 'drawable/ic_notification',

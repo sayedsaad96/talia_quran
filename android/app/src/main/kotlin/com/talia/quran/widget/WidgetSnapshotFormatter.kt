@@ -23,6 +23,10 @@ data class WidgetRows(
     // `wird` opens the reading position; `khatmah-setup` opens plan setup.
     val wirdDestination: String = "wird",
     val hijriLine: String? = null,
+    // Quran player row: `listen` toggles playback, `reciter` opens the picker.
+    val playbackTitle: String? = null,
+    val playbackReciter: String? = null,
+    val playbackPlaying: Boolean = false,
 )
 
 data class WidgetSnapshotLabels(
@@ -33,6 +37,8 @@ data class WidgetSnapshotLabels(
     val noKhatmahPlan: String = "No khatmah plan",
     val prayerUnset: String = "Set prayer times",
     val wirdRange: (Int, Int) -> String = { from, to -> "$from–$to" },
+    val playbackIdle: String = "Play recitation",
+    val playbackAyah: (Int) -> String = { ayah -> "Ayah $ayah" },
 )
 
 object WidgetSnapshotFormatter {
@@ -40,6 +46,28 @@ object WidgetSnapshotFormatter {
     private const val maxUpcoming = 12
     private const val maxHijriLength = 40
     private val fardPrayerKeys = setOf("fajr", "dhuhr", "asr", "maghrib", "isha")
+    private val playbackStates = setOf("playing", "paused", "idle")
+
+    // Mirrors QuranReciter.nameAr/nameEn in the Dart enum. The Dart contract
+    // test keeps this exact allow-list aligned with the canonical source.
+    private val canonicalReciterNames = setOf(
+        "مشاري راشد العفاسي", "Mishary Rashid Alafasy",
+        "عبد الباسط عبد الصمد (مرتل)", "Abdul Basit (Murattal)",
+        "عبد الرحمن السديس", "Abdurrahmaan As-Sudais",
+        "محمد صديق المنشاوي (مرتل)", "Mohamed Siddiq El-Minshawi",
+        "محمود خليل الحصري (مرتل)", "Mahmoud Khalil Al-Husary",
+        "سعود الشريم", "Saud Ash-Shuraim",
+        "ماهر المعيقلي", "Maher Al-Muaiqly",
+        "ياسر الدوسري", "Yasser Ad-Dussary",
+        "ناصر القطامي", "Nasser Al-Qatami",
+        "أحمد العجمي", "Ahmed Al-Ajamy",
+        "أبو بكر الشاطري", "Abu Bakr Ash-Shatri",
+        "علي الحذيفي", "Ali Al-Hudhaify",
+        "محمد أيوب", "Muhammad Ayyoub",
+        "إبراهيم الأخضر", "Ibrahim Al-Akhdar",
+        "فارس عباد", "Fares Abbad",
+        "عبد الله بصفر", "Abdullah Basfar",
+    )
 
     // Copied from SurahNames.arabic in order (1..114).
     private val canonicalArabicSurahList = listOf(
@@ -140,6 +168,7 @@ object WidgetSnapshotFormatter {
                 emptyRows()
             }
         }
+        val playback = playbackPresentation(objectValue, arabic, labels)
         return WidgetRows(
             prayer,
             review,
@@ -153,8 +182,55 @@ object WidgetSnapshotFormatter {
             showWirdAction = wird?.action == true,
             wirdDestination = wird?.destination ?: "wird",
             hijriLine = hijri,
+            playbackTitle = playback?.title,
+            playbackReciter = playback?.reciter,
+            playbackPlaying = playback?.playing ?: false,
         )
     }
+
+    // The player row rides on any non-empty snapshot: the button and title
+    // share the `listen` action and the reciter line opens the picker.
+    private fun playbackPresentation(
+        objectValue: JSONObject,
+        arabic: Boolean,
+        labels: WidgetSnapshotLabels,
+    ): PlaybackPresentation? {
+        if (!sectionVisible(objectValue, "showPlayback")) return null
+        val state = objectValue.optString("playbackState")
+        if (state !in playbackStates) return null
+        val reciter = objectValue.optString("playbackReciterName")
+            .takeIf { it.isNotEmpty() && it in canonicalReciterNames }
+        return PlaybackPresentation(
+            title = playbackTitle(objectValue, arabic, labels),
+            reciter = reciter,
+            playing = state == "playing",
+        )
+    }
+
+    private fun playbackTitle(
+        objectValue: JSONObject,
+        arabic: Boolean,
+        labels: WidgetSnapshotLabels,
+    ): String {
+        val surahId = integer(objectValue, "playbackSurahId")
+        val ayah = integer(objectValue, "playbackAyahNumber")
+        if (surahId != null && surahId in 1..114 && ayah != null && ayah in 1..286) {
+            val name = if (arabic) {
+                canonicalArabicSurahList[surahId - 1]
+            } else {
+                canonicalEnglishSurahNames[surahId - 1]
+            }
+            val raw = "$name · ${labels.playbackAyah(ayah)}"
+            return if (arabic) digits(raw) else raw
+        }
+        return labels.playbackIdle
+    }
+
+    private data class PlaybackPresentation(
+        val title: String,
+        val reciter: String?,
+        val playing: Boolean,
+    )
 
     private fun hijriLine(objectValue: JSONObject): String? {
         val raw = objectValue.opt("hijriLabel") as? String ?: return null

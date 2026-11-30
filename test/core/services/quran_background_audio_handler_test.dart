@@ -29,6 +29,7 @@ void main() {
     when(() => player.position).thenReturn(const Duration(seconds: 3));
     when(() => player.bufferedPosition).thenReturn(const Duration(seconds: 8));
     when(() => player.speed).thenReturn(1);
+    when(() => player.duration).thenReturn(const Duration(seconds: 12));
 
     final handler = QuranBackgroundAudioHandler(
       player: player,
@@ -55,14 +56,13 @@ void main() {
     expect(handler.queue.value.map((item) => item.id), ['1_1', '1_2']);
     expect(handler.mediaItem.value?.id, '1_1');
     expect(handler.playbackState.value.playing, isTrue);
-    expect(
-      handler.playbackState.value.controls,
-      containsAll([
-        MediaControl.pause,
-        MediaControl.stop,
-        MediaControl.skipToNext,
-      ]),
-    );
+    // The modern three-button row: no stop button, compact defaults to all.
+    expect(handler.playbackState.value.controls, [
+      MediaControl.pause,
+      MediaControl.skipToNext,
+    ]);
+    expect(handler.mediaItem.value?.duration, const Duration(seconds: 12));
+    expect(handler.queue.value.first.duration, const Duration(seconds: 12));
 
     await handler.play();
     await handler.pause();

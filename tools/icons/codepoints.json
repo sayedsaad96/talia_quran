@@ -169,5 +169,8 @@
   "alarm": "0xe0a7",
   "hourglass": "0xe0a8",
   "update": "0xe0a9",
-  "history": "0xe0aa"
+  "history": "0xe0aa",
+  "sunset": "0xe0ab",
+  "sunDim": "0xe0ac",
+  "moonStar": "0xe0ad"
 }

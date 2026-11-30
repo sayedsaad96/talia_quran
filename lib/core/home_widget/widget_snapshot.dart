@@ -4,6 +4,26 @@ import 'package:equatable/equatable.dart';
 typedef WidgetPrayerTime = ({String key, DateTime at});
 typedef WidgetReviewCount = ({DateTime at, int count});
 
+/// Live (or resume-backed) Quran playback handed to the pure snapshot builder
+/// and merged into published snapshots between refreshes. The state string is
+/// one of [WidgetSnapshot.playbackStates].
+final class WidgetPlaybackInfo extends Equatable {
+  const WidgetPlaybackInfo({
+    required this.state,
+    this.surahId,
+    this.ayahNumber,
+    this.reciterName,
+  });
+
+  final String state;
+  final int? surahId;
+  final int? ayahNumber;
+  final String? reciterName;
+
+  @override
+  List<Object?> get props => [state, surahId, ayahNumber, reciterName];
+}
+
 /// Review, wird, and Hijri fields for one local day. The native side swaps to
 /// this after [WidgetSnapshot.dayEndsAt] without reading the account again.
 final class WidgetNextDay extends Equatable {
@@ -88,8 +108,13 @@ final class WidgetSnapshot extends Equatable {
     this.showReviews = true,
     this.showWird = true,
     this.showHijri = true,
+    this.showPlayback = true,
     this.nextDay,
     this.reviewCounts = const [],
+    this.playbackState,
+    this.playbackSurahId,
+    this.playbackAyahNumber,
+    this.playbackReciterName,
   });
 
   const WidgetSnapshot.empty()
@@ -114,8 +139,13 @@ final class WidgetSnapshot extends Equatable {
       showReviews = true,
       showWird = true,
       showHijri = true,
+      showPlayback = true,
       nextDay = null,
-      reviewCounts = const [];
+      reviewCounts = const [],
+      playbackState = null,
+      playbackSurahId = null,
+      playbackAyahNumber = null,
+      playbackReciterName = null;
 
   /// Allow-listed prayer keys; anything else never reaches the widget.
   static const fardPrayerKeys = {'fajr', 'dhuhr', 'asr', 'maghrib', 'isha'};
@@ -164,6 +194,20 @@ final class WidgetSnapshot extends Equatable {
   final bool showReviews;
   final bool showWird;
   final bool showHijri;
+  final bool showPlayback;
+
+  /// Live Quran playback for the widget player row, merged on top of the
+  /// published snapshot between full refreshes. `playing`/`paused` reflect the
+  /// continuous reader; `idle` falls back to the resume position. Null means
+  /// the fields were never published (row hidden) or the section is off.
+  final String? playbackState;
+  final int? playbackSurahId;
+  final int? playbackAyahNumber;
+  final String? playbackReciterName;
+
+  /// Allowed values for [playbackState]; anything else never reaches the
+  /// native renderer.
+  static const playbackStates = {'playing', 'paused', 'idle'};
 
   /// Precomputed next local day. Drawn after [dayEndsAt] until [expiresAt]
   /// without opening the app or reading the account.
@@ -204,6 +248,48 @@ final class WidgetSnapshot extends Equatable {
       for (final review in reviewCounts) review.at,
     }.where((time) => time.isAfter(now)).toList()..sort();
     return List.unmodifiable(times);
+  }
+
+  /// The same snapshot with only the live playback fields replaced. The
+  /// publisher merges player updates onto [HomeWidgetPublisher.latestSnapshot]
+  /// without re-reading the account; [playbackState] must be a
+  /// [playbackStates] value or null.
+  WidgetSnapshot withPlayback({
+    required String? playbackState,
+    required int? playbackSurahId,
+    required int? playbackAyahNumber,
+    required String? playbackReciterName,
+  }) {
+    return WidgetSnapshot(
+      nextPrayerKey: nextPrayerKey,
+      nextPrayerAt: nextPrayerAt,
+      dueReviewCount: dueReviewCount,
+      wirdFromPage: wirdFromPage,
+      wirdToPage: wirdToPage,
+      wirdDonePages: wirdDonePages,
+      wirdSurahName: wirdSurahName,
+      wirdSurahNumber: wirdSurahNumber,
+      hijriLabel: hijriLabel,
+      expiresAt: expiresAt,
+      dayEndsAt: dayEndsAt,
+      upcomingPrayers: upcomingPrayers,
+      languageCode: languageCode,
+      adultNoData: adultNoData,
+      prayerUnset: prayerUnset,
+      reviewsSettled: reviewsSettled,
+      noKhatmahPlan: noKhatmahPlan,
+      showPrayer: showPrayer,
+      showReviews: showReviews,
+      showWird: showWird,
+      showHijri: showHijri,
+      showPlayback: showPlayback,
+      nextDay: nextDay,
+      reviewCounts: reviewCounts,
+      playbackState: playbackState,
+      playbackSurahId: playbackSurahId,
+      playbackAyahNumber: playbackAyahNumber,
+      playbackReciterName: playbackReciterName,
+    );
   }
 
   Map<String, Object?> toJson() {
@@ -266,6 +352,14 @@ final class WidgetSnapshot extends Equatable {
     if (!showReviews) json['showReviews'] = false;
     if (!showWird) json['showWird'] = false;
     if (!showHijri) json['showHijri'] = false;
+    if (!showPlayback) json['showPlayback'] = false;
+    final state = playbackState;
+    if (showPlayback && playbackStates.contains(state)) {
+      json['playbackState'] = state;
+      _put(json, 'playbackSurahId', playbackSurahId);
+      _put(json, 'playbackAyahNumber', playbackAyahNumber);
+      _put(json, 'playbackReciterName', playbackReciterName);
+    }
     final day = nextDay;
     if (day != null) json['nextDay'] = day.toJson();
   }
@@ -300,7 +394,12 @@ final class WidgetSnapshot extends Equatable {
     showReviews,
     showWird,
     showHijri,
+    showPlayback,
     nextDay,
     reviewCounts,
+    playbackState,
+    playbackSurahId,
+    playbackAyahNumber,
+    playbackReciterName,
   ];
 }

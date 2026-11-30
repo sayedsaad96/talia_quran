@@ -83,6 +83,10 @@ void main() {
     expect(rtl, contains('android:scaleX="-1"'));
     for (final id in [
       'widget_hijri',
+      'widget_playback_row',
+      'widget_playback_button',
+      'widget_playback_title',
+      'widget_playback_reciter',
       'widget_prayer',
       'widget_review',
       'widget_wird',
@@ -115,11 +119,53 @@ void main() {
         expect(xml, contains('name="widget_no_khatmah"'));
         expect(xml, contains('name="widget_prayer_unset"'));
         expect(xml, contains('name="widget_wird_action"'));
+        expect(xml, contains('name="widget_playback_idle"'));
+        expect(xml, contains('name="widget_playback_ayah"'));
+        expect(xml, contains('name="widget_preview_playback"'));
+        expect(xml, contains('name="widget_preview_reciter"'));
         expect(xml, contains('name="widget_preview_prayer"'));
         expect(xml, contains('name="widget_preview_hijri"'));
       }
     },
   );
+  test('native reciter allow-list mirrors the QuranReciter enum names', () {
+    final dart = File(
+      'lib/core/services/quran_reciter.dart',
+    ).readAsStringSync();
+    final names = {
+      ...RegExp(r"nameAr: '([^']+)'").allMatches(dart).map((match) => match[1]!),
+      ...RegExp(r"nameEn: '([^']+)'").allMatches(dart).map((match) => match[1]!),
+    };
+    expect(names, isNotEmpty);
+    final source = File(
+      'android/app/src/main/kotlin/com/talia/quran/widget/WidgetSnapshotFormatter.kt',
+    ).readAsStringSync();
+    final section = source
+        .split('canonicalReciterNames = setOf(')[1]
+        .split('\n    )')[0];
+    final actual = RegExp(
+      '"([^"]+)"',
+    ).allMatches(section).map((match) => match[1]!).toSet();
+    expect(actual, names);
+  });
+  test('the player row wires the listen and reciter widget actions', () {
+    final provider = File(
+      'android/app/src/main/kotlin/com/talia/quran/widget/TaliaHomeWidgetProvider.kt',
+    ).readAsStringSync();
+    expect(provider, contains('link(context, "listen")'));
+    expect(provider, contains('link(context, "reciter")'));
+    expect(provider, contains('R.drawable.ic_widget_play'));
+    expect(provider, contains('R.drawable.ic_widget_pause'));
+    final dart = File('lib/core/router/widget_deep_link.dart').readAsStringSync();
+    expect(dart, contains("'/listen' => widgetListenMarker"));
+    expect(dart, contains("'/reciter' => widgetReciterMarker"));
+    for (final drawable in [
+      'android/app/src/main/res/drawable/ic_widget_play.xml',
+      'android/app/src/main/res/drawable/ic_widget_pause.xml',
+    ]) {
+      expect(File(drawable).existsSync(), isTrue);
+    }
+  });
   test('Android 12 supplies a size map and the picker has its own preview', () {
     final provider = File(
       'android/app/src/main/kotlin/com/talia/quran/widget/TaliaHomeWidgetProvider.kt',

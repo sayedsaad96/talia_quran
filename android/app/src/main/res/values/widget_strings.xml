@@ -7,6 +7,10 @@
     <string name="widget_prayer_unset">Set prayer times</string>
     <string name="widget_wird_range">Pages %1$d–%2$d</string>
     <string name="widget_wird_action">Complete your portion</string>
+    <string name="widget_playback_idle">Play recitation</string>
+    <string name="widget_playback_ayah">Ayah %1$d</string>
+    <string name="widget_preview_playback">Resume recitation</string>
+    <string name="widget_preview_reciter">Mishary Rashid Alafasy</string>
     <string name="widget_preview_hijri">15 Ramadan 1447</string>
     <string name="widget_preview_prayer">Fajr · 5:12 AM</string>
     <string name="widget_preview_review">You’ve finished your reviews</string>

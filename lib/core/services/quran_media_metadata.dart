@@ -18,6 +18,10 @@ class QuranMediaMetadata {
 
   String get channelName => lookupAppLocalizations(_locale()).quran;
 
+  /// Localized description of the playback notification channel.
+  String get channelDescription =>
+      lookupAppLocalizations(_locale()).quranPlaybackChannelDescription;
+
   List<MediaItem> build(List<Ayah> ayahs, QuranReciter reciter) {
     final locale = _locale();
     final l10n = lookupAppLocalizations(locale);

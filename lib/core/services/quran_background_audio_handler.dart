@@ -248,11 +248,14 @@ class QuranBackgroundAudioHandler extends BaseAudioHandler with SeekHandler {
     // The live player's index belongs to the installed source list.
     _queueIndex = _player.currentIndex;
     _publishCurrentItem(_queueIndex);
+    _publishDuration();
     final isPlaying = _player.playing;
+    // The modern three-button row (previous / play-pause / next). A full stop
+    // stays reachable by swiping the paused notification away
+    // (androidStopForegroundOnPause) or through external media buttons.
     final controls = <MediaControl>[
       if (_hasPrevious ?? ((_queueIndex ?? 0) > 0)) MediaControl.skipToPrevious,
       if (isPlaying) MediaControl.pause else MediaControl.play,
-      MediaControl.stop,
       if (_hasNext ?? ((_queueIndex ?? 0) < queue.value.length - 1))
         MediaControl.skipToNext,
     ];
@@ -260,10 +263,6 @@ class QuranBackgroundAudioHandler extends BaseAudioHandler with SeekHandler {
       playbackState.value.copyWith(
         controls: controls,
         systemActions: const {MediaAction.seek},
-        androidCompactActionIndices: [
-          for (var i = 0; i < controls.length; i++)
-            if (controls[i] != MediaControl.stop) i,
-        ],
         processingState: switch (_player.processingState) {
           ProcessingState.idle => AudioProcessingState.idle,
           ProcessingState.loading => AudioProcessingState.loading,
@@ -278,6 +277,23 @@ class QuranBackgroundAudioHandler extends BaseAudioHandler with SeekHandler {
         queueIndex: _queueIndex,
       ),
     );
+  }
+
+  /// Fills in the current ayah's duration once the engine knows it, so the
+  /// Android 13+ media card can draw a seekable progress bar. The patched
+  /// item replaces both the queue entry and the published item, keeping the
+  /// identical-check in [_publishCurrentItem] stable afterwards.
+  void _publishDuration() {
+    final duration = _player.duration;
+    final index = _queueIndex;
+    if (duration == null || index == null || index < 0) return;
+    final items = queue.value;
+    if (index >= items.length) return;
+    final item = items[index];
+    if (item.duration != null) return;
+    final patched = item.copyWith(duration: duration);
+    queue.add(List<MediaItem>.of(items)..[index] = patched);
+    mediaItem.add(patched);
   }
 
   void _publishCurrentItem(int? index) {

@@ -8,6 +8,7 @@
   },
   "home": "الرئيسية",
   "quran": "القرآن",
+  "quranPlaybackChannelDescription": "إشعارات مشغل التلاوة المستمرة للقرآن",
   "hifz": "الحفظ",
   "azkar": "الأذكار",
   "progress": "تقدمي",
@@ -4058,9 +4059,14 @@
   ,"settingsHomeWidgetSizeMedium": "متوسط"
   ,"settingsHomeWidgetSizeLarge": "كبير"
   ,"settingsHomeWidgetShowHijri": "إظهار التاريخ الهجري"
+  ,"settingsHomeWidgetShowPlayback": "إظهار مشغل التلاوة"
   ,"settingsHomeWidgetShowPrayer": "إظهار الصلاة"
   ,"settingsHomeWidgetShowReviews": "إظهار المراجعات"
   ,"settingsHomeWidgetShowWird": "إظهار الورد"
+  ,"settingsHomeWidgetPreviewPlaybackTitle": "استكمال التلاوة"
+  ,"settingsHomeWidgetPreviewPlaybackReciter": "مشاري راشد العفاسي"
+  ,"settingsHomeWidgetLivePlaybackAyah": "{surah} · الآية {ayah}"
+  ,"@settingsHomeWidgetLivePlaybackAyah": {"placeholders": {"surah": {"type": "String"}, "ayah": {"type": "String"}}}
   ,"settingsHomeWidgetMinOneSection": "اترك عنصرًا واحدًا على الأقل ليظهر في الأداة."
   ,"settingsHomeWidgetLiveReviewsDue": "{count, plural, =1{مراجعة واحدة مستحقة} =2{مراجعتان مستحقتان} few{{countText} مراجعات مستحقة} many{{countText} مراجعة مستحقة} other{{countText} مراجعة مستحقة}}"
   ,"@settingsHomeWidgetLiveReviewsDue": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}}

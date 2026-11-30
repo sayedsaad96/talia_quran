@@ -167,12 +167,12 @@ class _HomePrayerTimelineState extends State<HomePrayerTimeline>
     final l10n = context.l10n;
 
     final raw = [
-      ('fajr', l10n.prayerFajr, TaliaIcons.sunrise, s.fajr),
-      ('sunrise', l10n.prayerSunrise, TaliaIcons.sun, s.sunrise),
+      ('fajr', l10n.prayerFajr, TaliaIcons.sunDim, s.fajr),
+      ('sunrise', l10n.prayerSunrise, TaliaIcons.sunrise, s.sunrise),
       ('dhuhr', l10n.prayerDhuhr, TaliaIcons.sun, s.dhuhr),
       ('asr', l10n.prayerAsr, TaliaIcons.cloudSun, s.asr),
-      ('maghrib', l10n.prayerMaghrib, TaliaIcons.moon, s.maghrib),
-      ('isha', l10n.prayerIsha, TaliaIcons.moon, s.isha),
+      ('maghrib', l10n.prayerMaghrib, TaliaIcons.sunset, s.maghrib),
+      ('isha', l10n.prayerIsha, TaliaIcons.moonStar, s.isha),
     ];
 
     return raw.map((r) {

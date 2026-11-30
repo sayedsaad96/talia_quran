@@ -22,9 +22,15 @@ class ControlledAudioPlayer extends Mock implements AudioPlayer {
     sync: true,
   );
   final _currentIndexController = StreamController<int?>.broadcast(sync: true);
+  final _errorController = StreamController<PlayerException>.broadcast(
+    sync: true,
+  );
 
   int _currentIndex = 0;
   int _playCallCount = 0;
+
+  /// initialIndex of every setAudioSources call, for recovery assertions.
+  final loadCalls = <int?>[];
 
   /// Exposed so tests can assert how many times play() was called.
   int get playCallCount => _playCallCount;
@@ -34,10 +40,23 @@ class ControlledAudioPlayer extends Mock implements AudioPlayer {
     _playerStateController.add(PlayerState(true, ProcessingState.completed));
   }
 
+  /// Simulates the engine failing to load or buffer the current item
+  /// (network drop, HTTP error), like just_audio's errorStream.
+  void emitLoadError({int code = 404, String message = 'Not Found'}) {
+    _errorController.add(PlayerException(code, message, _currentIndex));
+  }
+
+  /// Lets queued microtasks (error recovery chain) run to completion.
+  Future<void> settle() async {
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+  }
+
   Future<void> closeControllers() async {
     await stop();
     await _playerStateController.close();
     await _currentIndexController.close();
+    await _errorController.close();
   }
 
   /// Simulates the engine advancing to [index] (e.g., gapless transition).
@@ -56,7 +75,13 @@ class ControlledAudioPlayer extends Mock implements AudioPlayer {
   Stream<int?> get currentIndexStream => _currentIndexController.stream;
 
   @override
+  Stream<PlayerException> get errorStream => _errorController.stream;
+
+  @override
   int? get currentIndex => _currentIndex;
+
+  @override
+  Duration? get duration => null;
 
   @override
   Future<void> play() async {
@@ -83,6 +108,7 @@ class ControlledAudioPlayer extends Mock implements AudioPlayer {
     ShuffleOrder? shuffleOrder,
   }) async {
     _currentIndex = initialIndex ?? 0;
+    loadCalls.add(initialIndex);
     // Emit buffering → ready to simulate engine startup.
     _playerStateController.add(PlayerState(false, ProcessingState.buffering));
     _playerStateController.add(PlayerState(false, ProcessingState.ready));
@@ -285,6 +311,60 @@ void main() {
     await stopped.future.timeout(const Duration(seconds: 2));
 
     expect(service.state.status, PlaybackStatus.idle);
+  });
+
+  test('playback error re-loads the same ayah once and resumes', () async {
+    await service.playSurah(1);
+    expect(service.state.isPlaying, isTrue);
+    final loadsBeforeRecovery = audioPlayer.loadCalls.length;
+
+    audioPlayer.emitLoadError();
+    await audioPlayer.settle();
+
+    // Recovery re-prepares the playlist at the failing index (seek is a
+    // no-op on the idle engine an error leaves behind).
+    expect(audioPlayer.loadCalls.last, 0);
+    expect(audioPlayer.loadCalls.length, loadsBeforeRecovery + 1);
+    expect(service.state.isPlaying, isTrue);
+    expect(service.state.isError, isFalse);
+  });
+
+  test('second error on the same ayah continues from the next ayah', () async {
+    await service.playSurah(1);
+
+    audioPlayer.emitLoadError(); // retry same ayah
+    await audioPlayer.settle();
+    audioPlayer.emitLoadError(); // fails again → skip to next ayah
+    await audioPlayer.settle();
+
+    expect(audioPlayer.loadCalls.last, 1);
+    expect(audioPlayer.currentIndex, 1);
+    expect(service.state.isPlaying, isTrue);
+    expect(service.state.currentAyahNumber, 2);
+  });
+
+  test(
+    'unrecoverable error on the last ayah surfaces an error message',
+    () async {
+      await service.playSurah(1, startAyah: 2);
+      expect(audioPlayer.currentIndex, 1); // last ayah of the fixture surah
+
+      audioPlayer.emitLoadError(); // retry same ayah
+      await audioPlayer.settle();
+      audioPlayer.emitLoadError(); // no next ayah → give up
+      await audioPlayer.settle();
+
+      expect(service.state.status, PlaybackStatus.error);
+      expect(service.state.errorMessage, isNotNull);
+    },
+  );
+
+  test('playback error without an active session is ignored', () async {
+    audioPlayer.emitLoadError();
+    await audioPlayer.settle();
+
+    expect(service.state.status, PlaybackStatus.idle);
+    expect(audioPlayer.loadCalls, isEmpty);
   });
 
   test('page playback starts with correct scope and page number', () async {
